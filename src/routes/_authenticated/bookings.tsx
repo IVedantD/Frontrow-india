@@ -2,9 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { MapPin, TicketX } from "lucide-react";
+import { CheckCircle2, History, MapPin, TicketX, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { canCancel } from "@/lib/booking-rules";
+import { attendanceStatus, canCancel, hasStarted } from "@/lib/booking-rules";
 import { eventImage, formatINR, friendlyError, myBookingsQuery } from "@/lib/events";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +46,8 @@ function BookingsPage() {
   });
 
   const confirmed = bookings.filter((b) => b.status === "confirmed");
+  const past = bookings.filter((b) => b.event && hasStarted(b.event));
+  const upcoming = bookings.filter((b) => b.event && !hasStarted(b.event));
   const spent = confirmed.reduce((s, b) => s + Number(b.total_price), 0);
 
   return (
@@ -64,8 +66,11 @@ function BookingsPage() {
           <Button asChild className="mt-5 rounded-full bg-stage text-primary-foreground"><Link to="/">Find a show</Link></Button>
         </div>
       ) : (
-        <ul className="mt-10 space-y-5">
-          {bookings.map((b, i) => {
+        <>
+        <h2 className="mt-10 font-display text-2xl font-bold">Upcoming</h2>
+        {upcoming.length === 0 && <p className="mt-3 text-sm text-muted-foreground">No upcoming tickets.</p>}
+        <ul className="mt-5 space-y-5">
+          {upcoming.map((b, i) => {
             const ev = b.event;
             if (!ev) return null;
             const d = new Date(ev.starts_at);
@@ -115,6 +120,43 @@ function BookingsPage() {
             );
           })}
         </ul>
+        {past.length > 0 && (
+          <section className="mt-14">
+            <div className="flex items-center gap-2">
+              <History className="size-5 text-primary" />
+              <h2 className="font-display text-2xl font-bold">Past events</h2>
+              <span className="text-sm text-muted-foreground">({past.length})</span>
+            </div>
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+              {past.map((b) => {
+                const ev = b.event!;
+                const att = attendanceStatus(b, ev);
+                const attended = att === "attended";
+                return (
+                  <li key={b.id} className="grid grid-cols-[88px_minmax(0,1fr)] overflow-hidden rounded-2xl border border-border bg-card">
+                    <img src={eventImage(ev)} alt="" loading="lazy" className="h-full w-full object-cover grayscale" />
+                    <div className="min-w-0 p-4">
+                      <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${attended ? "bg-success/15 text-success" : "bg-muted text-muted-foreground"}`}>
+                        {attended ? <CheckCircle2 className="size-3" /> : <XCircle className="size-3" />}
+                        {attended ? "Attended" : "Cancelled · not attended"}
+                      </span>
+                      <h3 className="mt-2 truncate font-display text-lg font-semibold">
+                        <Link to="/events/$eventId" params={{ eventId: ev.id }} className="hover:text-primary">{ev.name}</Link>
+                      </h3>
+                      <p className="truncate text-xs text-muted-foreground">{ev.venue}, {ev.city} · {format(new Date(ev.starts_at), "d MMM yyyy, h:mm a")}</p>
+                      <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-dashed border-border pt-3 text-xs">
+                        <div><dt className="text-muted-foreground">Booking</dt><dd className="font-mono font-semibold">#{b.id.slice(0, 8).toUpperCase()}</dd></div>
+                        <div><dt className="text-muted-foreground">Tickets</dt><dd className="font-semibold">{b.tickets} × {formatINR(Number(b.unit_price))}</dd></div>
+                        <div><dt className="text-muted-foreground">Total</dt><dd className="font-semibold">{formatINR(Number(b.total_price))}</dd></div>
+                      </dl>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+        </>
       )}
     </main>
   );

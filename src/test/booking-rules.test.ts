@@ -38,3 +38,14 @@ describe("validateSeatsToAdd", () => {
     expect(validateSeatsToAdd(50).ok).toBe(true);
   });
 });
+
+import { attendanceStatus } from "@/lib/booking-rules";
+describe("attendanceStatus", () => {
+  const past = { starts_at: "2026-12-31T10:00:00Z" };
+  it("confirmed booking for a past event is attended", () =>
+    expect(attendanceStatus({ status: "confirmed" }, past, now)).toBe("attended"));
+  it("cancelled booking stays cancelled", () =>
+    expect(attendanceStatus({ status: "cancelled" }, past, now)).toBe("cancelled"));
+  it("confirmed booking for a future event is upcoming", () =>
+    expect(attendanceStatus({ status: "confirmed" }, future, now)).toBe("upcoming"));
+});

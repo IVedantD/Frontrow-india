@@ -60,3 +60,15 @@ export function validateSeatsToAdd(seats: number): RuleResult {
     return { ok: false, reason: "Seats must be a whole number of at least 1" };
   return { ok: true };
 }
+
+export type Attendance = "upcoming" | "attended" | "cancelled";
+
+/** Attendance for a booking: cancelled bookings stay cancelled; confirmed ones count as attended once the event has started. */
+export function attendanceStatus(
+  booking: Pick<BookingLike, "status">,
+  event: Pick<EventLike, "starts_at">,
+  now: Date = new Date(),
+): Attendance {
+  if (booking.status === "cancelled") return "cancelled";
+  return hasStarted(event, now) ? "attended" : "upcoming";
+}
