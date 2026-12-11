@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Booking business rules live in Postgres functions (book_event, cancel_booking, add_seats) — atomic and secure; `src/lib/booking-rules.ts` mirrors them for UI state and is unit-tested in `src/test/`.
+- Admin role lives in `public.user_roles`; the first signed-up user becomes admin via trigger, so a fresh deploy always has one admin.
+- Design: dark "stage" theme; use the `bg-stage`/`text-stage`/`shadow-glow` utilities and tokens in `src/styles.css`, never raw colors.
+- Event art falls back to per-category CDN images in `src/lib/events.ts` when `image_url` is empty.

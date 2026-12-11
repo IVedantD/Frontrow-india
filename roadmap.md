@@ -1,0 +1,2 @@
+- [x] Event booking app (discover, search/filter, book, my bookings, admin)
+- [ ] Add screenshots + My AI Usage section to README (needs your input)
