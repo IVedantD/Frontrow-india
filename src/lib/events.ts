@@ -102,3 +102,6 @@ export function friendlyError(e: unknown): string {
   if (msg.includes("events_event_code_key")) return "An event with this code already exists";
   return msg;
 }
+
+/** Cities offered in the search picker and city strip; values match events.city exactly. */
+export const CITIES = ["Online", "New Delhi", "Mumbai", "Bengaluru", "Pune", "Hyderabad", "Kolkata", "Goa"] as const;

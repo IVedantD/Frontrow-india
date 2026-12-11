@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -141,6 +141,7 @@ function AdminPage() {
           )}
         </DialogContent>
       </Dialog>
+      <Messages />
     </main>
   );
 }
@@ -179,5 +180,33 @@ function Stat({ label, value }: { label: string; value: string | number }) {
       <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="mt-1 font-display text-2xl font-bold">{value}</p>
     </div>
+  );
+}
+
+function Messages() {
+  const { data = [] } = useQuery({
+    queryKey: ["contact_submissions"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("contact_submissions").select("*").order("created_at", { ascending: false }).limit(50);
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  });
+  return (
+    <section className="mt-14">
+      <h2 className="font-display text-2xl font-bold">Contact messages</h2>
+      {data.length === 0 ? (
+        <p className="mt-3 text-sm text-muted-foreground">No messages yet.</p>
+      ) : (
+        <ul className="mt-4 grid gap-3">
+          {data.map((m) => (
+            <li key={m.id} className="rounded-2xl border border-border bg-card p-4">
+              <p className="text-sm font-semibold">{m.name} <span className="font-normal text-muted-foreground">· {m.email} · {format(new Date(m.created_at), "d MMM, h:mm a")}</span></p>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{m.message}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

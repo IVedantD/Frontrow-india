@@ -1,0 +1,2 @@
+drop policy "Admins read messages" on public.contact_submissions;
+create policy "Admins read messages" on public.contact_submissions for select to authenticated using (exists (select 1 from public.user_roles r where r.user_id = (select auth.uid()) and r.role = 'admin'));

@@ -1,17 +1,22 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { z } from "zod";
-import { Search, SlidersHorizontal, X, Music, Mic2, Trophy, Drama, Laugh, PartyPopper, Sparkles } from "lucide-react";
+import { Search, SlidersHorizontal, X, Music, Mic2, Trophy, Drama, Laugh, PartyPopper, Sparkles, MapPin, LayoutGrid, CalendarDays, Flame, ArrowRight } from "lucide-react";
+import { CalendarView } from "@/components/encore/CalendarView";
+import { CityStrip } from "@/components/encore/CityStrip";
+import { DATE_PRESETS, presetRange } from "@/lib/date-presets";
 import { LiveStage } from "@/components/encore/LiveStage";
 import { EventCard } from "@/components/encore/EventCard";
-import { CATEGORIES, eventsQuery, type EventCategory } from "@/lib/events";
+import { CATEGORIES, CITIES, eventsQuery, type EventCategory } from "@/lib/events";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 const searchSchema = z.object({
   q: z.string().optional(),
   category: z.string().optional(),
+  city: z.string().optional(),
+  view: z.string().optional(),
   from: z.string().optional(),
   to: z.string().optional(),
   minPrice: z.number().optional(),
@@ -20,7 +25,7 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/")({
   validateSearch: searchSchema,
-  loaderDeps: ({ search }) => search,
+  loaderDeps: ({ search: { view: _v, ...f } }) => f,
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(eventsQuery(deps)),
   head: () => ({
     meta: [
@@ -49,7 +54,11 @@ const ICONS: Record<EventCategory, typeof Music> = {
 function Home() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/" });
-  const { data: events } = useSuspenseQuery(eventsQuery(search));
+  const { data: events } = useSuspenseQuery(eventsQuery(Route.useLoaderDeps()));
+  const { data: all = [] } = useQuery(eventsQuery({}));
+  const cityCounts = all.reduce<Record<string, number>>((m, e) => ((m[e.city] = (m[e.city] ?? 0) + 1), m), {});
+  const popular = all.filter((e) => e.seats_available > 0).sort((a, b) => a.seats_available - b.seats_available).slice(0, 3);
+  const calendar = search.view === "calendar";
   const [q, setQ] = useState(search.q ?? "");
   const [showFilters, setShowFilters] = useState(!!(search.from || search.to || search.minPrice || search.maxPrice));
 
@@ -62,7 +71,7 @@ function Home() {
     document.getElementById("events")?.scrollIntoView({ behavior: "smooth" });
   }
 
-  const hasFilters = !!(search.q || search.category || search.from || search.to || search.minPrice || search.maxPrice);
+  const hasFilters = !!(search.q || search.category || search.city || search.from || search.to || search.minPrice || search.maxPrice);
 
   return (
     <main>
@@ -94,6 +103,18 @@ function Home() {
               aria-label="Search events"
               className="h-11 min-w-0 border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
             />
+            <div className="relative hidden shrink-0 items-center border-l border-border pl-2 sm:flex">
+              <MapPin className="pointer-events-none absolute left-4 size-4 text-primary" />
+              <select
+                aria-label="City"
+                value={search.city ?? ""}
+                onChange={(e) => set({ city: e.target.value || undefined })}
+                className="h-11 cursor-pointer appearance-none rounded-full bg-transparent pl-8 pr-3 text-sm font-medium outline-hidden"
+              >
+                <option value="" className="bg-card">All cities</option>
+                {CITIES.map((c) => <option key={c} value={c} className="bg-card">{c}</option>)}
+              </select>
+            </div>
             <Button type="submit" className="h-11 shrink-0 rounded-full bg-stage px-6 font-semibold text-primary-foreground">
               Search
             </Button>
@@ -114,6 +135,15 @@ function Home() {
         </div>
       </div>
 
+      {/* POPULAR */}
+      {!hasFilters && popular.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6">
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-destructive"><Flame className="size-3.5" /> Selling fast</p>
+          <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Popular right now</h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{popular.map((e, i) => <EventCard key={e.id} event={e} index={i} />)}</div>
+        </section>
+      )}
+
       {/* EVENTS */}
       <section id="events" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-6">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -127,6 +157,10 @@ function Home() {
                 <X className="size-4" /> Clear
               </Button>
             )}
+            <div className="flex rounded-full border border-border bg-card p-1" role="group" aria-label="View mode">
+              <button type="button" aria-pressed={!calendar} onClick={() => set({ view: undefined })} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${!calendar ? "bg-secondary text-foreground" : "text-muted-foreground"}`}><LayoutGrid className="size-4" /> Grid</button>
+              <button type="button" aria-pressed={calendar} onClick={() => set({ view: "calendar" })} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm ${calendar ? "bg-secondary text-foreground" : "text-muted-foreground"}`}><CalendarDays className="size-4" /> Calendar</button>
+            </div>
             <Button variant="outline" className="rounded-full" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters}>
               <SlidersHorizontal className="size-4" /> Filters
             </Button>
@@ -139,6 +173,16 @@ function Home() {
             const Icon = ICONS[c];
             return <Chip key={c} active={search.category === c} onClick={() => set({ category: search.category === c ? undefined : c })} label={c} icon={<Icon className="size-4" />} />;
           })}
+        </div>
+
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-2">
+          <Chip active={!search.from && !search.to} onClick={() => set({ from: undefined, to: undefined })} label="Any date" />
+          {DATE_PRESETS.map((p) => {
+            const range = presetRange(p.key);
+            const on = search.from === range.from && search.to === range.to;
+            return <Chip key={p.key} active={on} onClick={() => set(on ? { from: undefined, to: undefined } : range)} label={p.label} />;
+          })}
+          {search.city && <Chip active onClick={() => set({ city: undefined })} label={`${search.city} ✕`} icon={<MapPin className="size-4" />} />}
         </div>
 
         {showFilters && (
@@ -163,7 +207,9 @@ function Home() {
           {search.q ? <> matching “<span className="text-foreground">{search.q}</span>”</> : null}
         </p>
 
-        {events.length === 0 ? (
+        {calendar ? (
+          <CalendarView events={events} />
+        ) : events.length === 0 ? (
           <div className="mt-8 rounded-3xl border border-dashed border-border p-16 text-center">
             <p className="font-display text-2xl">The stage is quiet.</p>
             <p className="mt-2 text-muted-foreground">No events match those filters. Try widening your search.</p>
@@ -175,10 +221,18 @@ function Home() {
         )}
       </section>
 
-      <footer className="border-t border-border py-10 text-center text-sm text-muted-foreground">
-        <p className="font-display">encore<span className="text-primary">.</span></p>
-        <p className="mt-1">Made for the Incubyte TDD kata · <Link to="/bookings" className="hover:text-foreground">My Bookings</Link></p>
-      </footer>
+      <CityStrip counts={cityCounts} />
+
+      {/* STORY */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+        <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card p-8 sm:p-14">
+          <div className="absolute -right-20 -top-20 size-72 rounded-full bg-stage opacity-20 blur-3xl" />
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">Our story</p>
+          <h2 className="mt-3 max-w-2xl font-display text-3xl font-bold sm:text-5xl">Where India comes <span className="text-stage">alive</span> through events.</h2>
+          <p className="mt-4 max-w-xl text-muted-foreground">From a packed stadium roar to a quiet jazz room, Encore gets you in the door — fast, fair and with no seat ever sold twice.</p>
+          <Button asChild variant="outline" className="mt-8 rounded-full"><Link to="/about">Learn more <ArrowRight className="size-4" /></Link></Button>
+        </div>
+      </section>
     </main>
   );
 }

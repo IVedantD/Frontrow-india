@@ -1,2 +1,3 @@
 - [x] Event booking app (discover, search/filter, book, my bookings, admin)
+- [x] IndiaEve-inspired home: city picker, quick dates, calendar view, popular, city strip, story, About, Contact, footer
 - [ ] Add screenshots + My AI Usage section to README (needs your input)

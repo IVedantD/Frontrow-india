@@ -34,3 +34,5 @@ use the editor.
 - Admin role lives in `public.user_roles`; the first signed-up user becomes admin via trigger, so a fresh deploy always has one admin.
 - Design: dark "stage" theme; use the `bg-stage`/`text-stage`/`shadow-glow` utilities and tokens in `src/styles.css`, never raw colors.
 - Event art falls back to per-category CDN images in `src/lib/events.ts` when `image_url` is empty.
+- Contact form submissions are stored in `contact_submissions` (anon insert-only, admin read) and listed on /admin; no owner email until a verified email domain exists.
+- Home filters (q, category, city, from, to, price, view) live in the URL; `view` is UI-only and excluded from loaderDeps.
