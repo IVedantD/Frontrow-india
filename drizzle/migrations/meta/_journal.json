@@ -15,6 +15,13 @@
       "when": 1797008987752,
       "tag": "0001_tighten_contact_insert_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797009889577,
+      "tag": "0002_profiles_and_refunds",
+      "breakpoints": true
     }
   ]
 }

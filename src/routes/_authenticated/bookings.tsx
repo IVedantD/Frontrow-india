@@ -2,7 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { CheckCircle2, History, MapPin, TicketX, XCircle } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, Download, History, MapPin, TicketX, XCircle, Clock } from "lucide-react";
+import { downloadTicket } from "@/lib/ticket-pdf";
+import { useAuth } from "@/hooks/use-auth";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { attendanceStatus, canCancel, hasStarted } from "@/lib/booking-rules";
 import { eventImage, formatINR, friendlyError, myBookingsQuery } from "@/lib/events";
@@ -32,13 +36,17 @@ export const Route = createFileRoute("/_authenticated/bookings")({
 function BookingsPage() {
   const { data: bookings } = useSuspenseQuery(myBookingsQuery());
   const qc = useQueryClient();
+  const { user } = useAuth();
+  const [receipt, setReceipt] = useState<{ ref: string; name: string; tickets: number; amount: number } | null>(null);
   const cancel = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.rpc("cancel_booking", { _booking_id: id });
+      const { data, error } = await supabase.rpc("cancel_booking", { _booking_id: id });
       if (error) throw error;
+      return data;
     },
-    onSuccess: () => {
-      toast.success("Booking cancelled — seats released.");
+    onSuccess: (b, id) => {
+      const ev = bookings.find((x) => x.id === id)?.event;
+      setReceipt({ ref: id.slice(0, 8).toUpperCase(), name: ev?.name ?? "your event", tickets: b?.tickets ?? 0, amount: Number(b?.refund_amount ?? b?.total_price ?? 0) });
       qc.invalidateQueries({ queryKey: ["bookings"] });
       qc.invalidateQueries({ queryKey: ["events"] });
     },
@@ -49,6 +57,15 @@ function BookingsPage() {
   const past = bookings.filter((b) => b.event && hasStarted(b.event));
   const upcoming = bookings.filter((b) => b.event && !hasStarted(b.event));
   const spent = confirmed.reduce((s, b) => s + Number(b.total_price), 0);
+
+  async function getTicket(b: (typeof bookings)[number]) {
+    if (!b.event) return;
+    const { data: prof } = await supabase.from("profiles").select("full_name").eq("user_id", b.user_id).maybeSingle();
+    await downloadTicket({
+      bookingId: b.id, holder: prof?.full_name || user?.email || "Guest", tickets: b.tickets,
+      unitPrice: Number(b.unit_price), total: Number(b.total_price), event: b.event,
+    });
+  }
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
@@ -83,6 +100,7 @@ function BookingsPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${cancelled ? "bg-muted text-muted-foreground" : "bg-success/15 text-success"}`}>{b.status}</span>
                     <span className="text-xs text-muted-foreground">#{b.id.slice(0, 8).toUpperCase()}</span>
+                    {cancelled && b.refund_status && <RefundBadge status={b.refund_status} amount={Number(b.refund_amount ?? b.total_price)} />}
                   </div>
                   <h2 className="mt-2 truncate font-display text-xl font-semibold">
                     <Link to="/events/$eventId" params={{ eventId: ev.id }} className="hover:text-primary">{ev.name}</Link>
@@ -96,6 +114,10 @@ function BookingsPage() {
                     <p className="text-xs text-muted-foreground">{b.tickets} × {formatINR(Number(b.unit_price))}</p>
                     <p className="font-display text-2xl font-bold">{formatINR(Number(b.total_price))}</p>
                   </div>
+                  <div className="flex flex-wrap gap-2 sm:justify-end">
+                  {!cancelled && (
+                    <Button size="sm" className="rounded-full bg-stage text-primary-foreground" onClick={() => getTicket(b)}><Download className="size-4" /> Ticket</Button>
+                  )}
                   {can.ok ? (
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
@@ -104,7 +126,7 @@ function BookingsPage() {
                       <AlertDialogContent>
                         <AlertDialogHeader>
                           <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
-                          <AlertDialogDescription>Your {b.tickets} ticket{b.tickets > 1 ? "s" : ""} for {ev.name} will be released. This can't be undone.</AlertDialogDescription>
+                          <AlertDialogDescription>Your {b.tickets} ticket{b.tickets > 1 ? "s" : ""} for {ev.name} will be released and {formatINR(Number(b.total_price))} refunded to your original payment method. This can't be undone.</AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel>Keep tickets</AlertDialogCancel>
@@ -113,8 +135,9 @@ function BookingsPage() {
                       </AlertDialogContent>
                     </AlertDialog>
                   ) : (
-                    <span className="text-xs text-muted-foreground">{can.reason}</span>
+                    !cancelled && <span className="text-xs text-muted-foreground">{can.reason}</span>
                   )}
+                  </div>
                 </div>
               </li>
             );
@@ -158,6 +181,22 @@ function BookingsPage() {
         )}
         </>
       )}
+      <Dialog open={!!receipt} onOpenChange={(o) => !o && setReceipt(null)}>
+        <DialogContent className="rounded-3xl text-center">
+          <DialogHeader className="items-center">
+            <span className="mx-auto grid size-14 place-items-center rounded-full bg-success/15 text-success"><CheckCircle2 className="size-7" /></span>
+            <DialogTitle className="font-display text-2xl">Booking cancelled</DialogTitle>
+            <DialogDescription>Your {receipt?.tickets} ticket{receipt && receipt.tickets > 1 ? "s" : ""} for {receipt?.name} are cancelled and the seats are released.</DialogDescription>
+          </DialogHeader>
+          <dl className="mt-2 grid grid-cols-2 gap-3 rounded-2xl border border-dashed border-border p-4 text-left text-sm">
+            <div><dt className="text-xs text-muted-foreground">Booking</dt><dd className="font-mono font-semibold">#{receipt?.ref}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Refund amount</dt><dd className="font-semibold">{formatINR(receipt?.amount ?? 0)}</dd></div>
+            <div className="col-span-2"><dt className="text-xs text-muted-foreground">Refund status</dt><dd className="mt-1"><RefundBadge status="pending" amount={receipt?.amount ?? 0} /></dd></div>
+          </dl>
+          <p className="text-xs text-muted-foreground">Refunds usually reach your original payment method in 5–7 business days.</p>
+          <Button onClick={() => setReceipt(null)} className="mt-2 rounded-full bg-stage text-primary-foreground">Done</Button>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
@@ -168,5 +207,15 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
       <p className="mt-1 truncate font-display text-xl font-bold sm:text-2xl">{value}</p>
     </div>
+  );
+}
+
+function RefundBadge({ status, amount }: { status: string; amount: number }) {
+  const done = status === "refunded";
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${done ? "bg-success/15 text-success" : "bg-accent/15 text-accent"}`}>
+      {done ? <CheckCircle2 className="size-3" /> : <Clock className="size-3" />}
+      {done ? "Refunded" : "Refund pending"} · {formatINR(amount)}
+    </span>
   );
 }

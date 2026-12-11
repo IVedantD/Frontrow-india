@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Ticket, LogOut, ShieldCheck } from "lucide-react";
+import { Ticket, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,11 @@ export function SiteHeader() {
           {user && (
             <Link to="/bookings" className={link} activeProps={active}>
               My Bookings
+            </Link>
+          )}
+          {user && (
+            <Link to="/profile" className={`${link} inline-flex items-center gap-1`} activeProps={active} aria-label="Profile">
+              <UserRound className="size-3.5" /> <span className="hidden sm:inline">Profile</span>
             </Link>
           )}
           {isAdmin && (

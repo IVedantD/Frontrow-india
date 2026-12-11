@@ -36,3 +36,6 @@ use the editor.
 - Event art falls back to per-category CDN images in `src/lib/events.ts` when `image_url` is empty.
 - Contact form submissions are stored in `contact_submissions` (anon insert-only, admin read) and listed on /admin; no owner email until a verified email domain exists.
 - Home filters (q, category, city, from, to, price, view) live in the URL; `view` is UI-only and excluded from loaderDeps.
+- User profile fields (name, gender, city, phone) live in `public.profiles` (owner-only RLS), created by the signup trigger.
+- Cancelling sets `refund_status='pending'` + `refund_amount` inside `cancel_booking`; no payment provider, so refunds stay pending.
+- E-tickets are generated client-side with jspdf + qrcode (`src/lib/ticket-pdf.ts`), dynamically imported on click.

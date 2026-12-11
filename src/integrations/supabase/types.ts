@@ -20,6 +20,8 @@ export type Database = {
           cancelled_at: string | null
           event_id: string
           id: string
+          refund_amount: number | null
+          refund_status: string | null
           status: string
           tickets: number
           total_price: number
@@ -32,6 +34,8 @@ export type Database = {
           cancelled_at?: string | null
           event_id: string
           id?: string
+          refund_amount?: number | null
+          refund_status?: string | null
           status?: string
           tickets: number
           total_price: number
@@ -43,6 +47,8 @@ export type Database = {
           cancelled_at?: string | null
           event_id?: string
           id?: string
+          refund_amount?: number | null
+          refund_status?: string | null
           status?: string
           tickets?: number
           total_price?: number
@@ -133,6 +139,34 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          city: string | null
+          full_name: string
+          gender: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string | null
+          full_name?: string
+          gender?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          city?: string | null
+          full_name?: string
+          gender?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -188,6 +222,8 @@ export type Database = {
           cancelled_at: string | null
           event_id: string
           id: string
+          refund_amount: number | null
+          refund_status: string | null
           status: string
           tickets: number
           total_price: number
@@ -208,6 +244,8 @@ export type Database = {
           cancelled_at: string | null
           event_id: string
           id: string
+          refund_amount: number | null
+          refund_status: string | null
           status: string
           tickets: number
           total_price: number
