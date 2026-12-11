@@ -8,6 +8,13 @@
       "when": 1797004545994,
       "tag": "0000_event_booking_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797008987752,
+      "tag": "0001_tighten_contact_insert_policy",
+      "breakpoints": true
     }
   ]
 }
