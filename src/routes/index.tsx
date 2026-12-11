@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Search, SlidersHorizontal, X, Music, Mic2, Trophy, Drama, Laugh, PartyPopper, Sparkles, MapPin, LayoutGrid, CalendarDays, Flame, ArrowRight } from "lucide-react";
 import { CalendarView } from "@/components/encore/CalendarView";
@@ -70,6 +70,17 @@ function Home() {
     set({ q: q.trim() || undefined });
     document.getElementById("events")?.scrollIntoView({ behavior: "smooth" });
   }
+
+  // When a filter changes (city, category, dates, price, search), bring the results into view
+  const filterKey = JSON.stringify([search.q, search.category, search.city, search.from, search.to, search.minPrice, search.maxPrice]);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    const el = document.getElementById("events");
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    if (top > window.innerHeight * 0.5 || top < 0) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [filterKey]);
 
   const hasFilters = !!(search.q || search.category || search.city || search.from || search.to || search.minPrice || search.maxPrice);
 
