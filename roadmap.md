@@ -4,7 +4,7 @@
 - [x] Replace the homepage hero with a featured-event carousel and remove the duplicate city picker
 - [x] Add accessible auto-play to the featured-event carousel while keeping manual controls
 - [x] Add Calendar and Past Events header navigation with a dedicated past-events page
-- [ ] Keep event tickets sticky beside long-form event details and add Find on Map
-- [ ] Add a dismissible special-offer popup to event pages
-- [ ] Apply a real 10% discount automatically to each user's first successful booking
+- [x] Keep event tickets sticky beside long-form event details and add Find on Map
+- [x] Add a dismissible special-offer popup to event pages
+- [x] Apply a real 10% discount automatically to each user's first successful booking
 - [ ] Add screenshots + My AI Usage section to README (needs your input)

@@ -12,11 +12,19 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-export function OfferDialog({ eventId, eventName }: { eventId: string; eventName: string }) {
+export function OfferDialog({
+  eventId,
+  eventName,
+  available,
+}: {
+  eventId: string;
+  eventName: string;
+  available: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const { user } = useAuth();
   const { data: bookings } = useQuery({ ...myBookingsQuery(), enabled: !!user });
-  const eligible = !user || bookings?.length === 0;
+  const eligible = available && (!user || bookings?.length === 0);
   const storageKey = `encore-offer-${eventId}`;
 
   useEffect(() => {

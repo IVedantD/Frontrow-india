@@ -295,7 +295,7 @@ function EventPage() {
           </div>
         </section>
       )}
-      <OfferDialog eventId={ev.id} eventName={ev.name} />
+      <OfferDialog eventId={ev.id} eventName={ev.name} available={status.ok} />
     </main>
   );
 }

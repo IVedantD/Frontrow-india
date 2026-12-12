@@ -63,7 +63,7 @@ export function BookDialog({
       if (error) throw error;
       return data as unknown as Booked | null;
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       setBooked({
         id: data?.id ?? "",
         tickets,
@@ -73,7 +73,7 @@ export function BookDialog({
         discount_amount: Number(data?.discount_amount ?? pricing.discountAmount),
       });
       qc.invalidateQueries({ queryKey: ["events"] });
-      qc.invalidateQueries({ queryKey: ["bookings"] });
+      await qc.refetchQueries({ queryKey: ["bookings", "me"], type: "active" });
     },
     onError: (e) => toast.error(friendlyError(e)),
   });
