@@ -40,3 +40,4 @@ use the editor.
 - Cancelling sets `refund_status='pending'` + `refund_amount` inside `cancel_booking`; no payment provider, so refunds stay pending.
 - E-tickets are generated client-side with jspdf + qrcode (`src/lib/ticket-pdf.ts`), dynamically imported on click.
 - Discovery/sorting/price presets/urgency/.ics/bookings-filter helpers live in `src/lib/discovery.ts` (pure, tested); `sort` is client-side and excluded from loaderDeps like `view`.
+- The homepage spotlight uses the browser-safe FeaturedEvents component with Embla for swipe navigation; the header is the sole city picker to avoid duplicate controls.

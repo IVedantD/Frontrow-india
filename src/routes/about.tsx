@@ -9,6 +9,8 @@ export const Route = createFileRoute("/about")({
       { name: "description", content: "Encore is where India comes alive through live events." },
       { property: "og:title", content: "About — Encore" },
       { property: "og:description", content: "Where India comes alive through live events." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: About,

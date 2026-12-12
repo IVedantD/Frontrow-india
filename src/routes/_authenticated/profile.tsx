@@ -33,6 +33,10 @@ export const Route = createFileRoute("/_authenticated/profile")({
     meta: [
       { title: "My Profile — Encore" },
       { name: "description", content: "Manage your Encore profile." },
+      { property: "og:title", content: "My Profile — Encore" },
+      { property: "og:description", content: "Manage your Encore profile." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ProfilePage,

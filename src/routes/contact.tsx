@@ -24,6 +24,8 @@ export const Route = createFileRoute("/contact")({
       },
       { property: "og:title", content: "Contact us — Encore" },
       { property: "og:description", content: "Get in touch with the Encore team." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Contact,

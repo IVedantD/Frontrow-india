@@ -1,4 +1,5 @@
 - [x] Event booking app (discover, search/filter, book, my bookings, admin)
 - [x] IndiaEve-inspired home: city picker, quick dates, calendar view, popular, city strip, story, About, Contact, footer
 - [x] BookMyShow-style upgrade: header city picker, sort + price chips, richer booking dialog, share/.ics, wallet tabs + QR pass, admin charts
+- [x] Replace the homepage hero with a featured-event carousel and remove the duplicate city picker
 - [ ] Add screenshots + My AI Usage section to README (needs your input)

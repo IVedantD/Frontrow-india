@@ -24,7 +24,7 @@ export const Route = createFileRoute("/events/$eventId")({
   loader: async ({ context, params }) => {
     const ev = await context.queryClient.ensureQueryData(eventQuery(params.eventId));
     if (!ev) throw notFound();
-    return { name: ev.name, venue: ev.venue, city: ev.city };
+    return { name: ev.name, venue: ev.venue, city: ev.city, image: eventImage(ev) };
   },
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -41,6 +41,12 @@ export const Route = createFileRoute("/events/$eventId")({
           },
           { property: "og:type", content: "website" },
           { name: "twitter:card", content: "summary_large_image" },
+          ...(loaderData.image.startsWith("https://")
+            ? [
+                { property: "og:image", content: loaderData.image },
+                { name: "twitter:image", content: loaderData.image },
+              ]
+            : []),
         ]
       : [{ title: "Event — Encore" }, { name: "robots", content: "noindex" }],
   }),

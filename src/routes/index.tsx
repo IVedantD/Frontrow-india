@@ -24,9 +24,9 @@ import {
 import { CalendarView } from "@/components/encore/CalendarView";
 import { CityStrip } from "@/components/encore/CityStrip";
 import { DATE_PRESETS, presetRange } from "@/lib/date-presets";
-import { LiveStage } from "@/components/encore/LiveStage";
+import { FeaturedEvents } from "@/components/encore/FeaturedEvents";
 import { EventCard } from "@/components/encore/EventCard";
-import { CATEGORIES, CITIES, eventsQuery, type EventCategory } from "@/lib/events";
+import { CATEGORIES, eventImage, eventsQuery, type EventCategory } from "@/lib/events";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EventGridSkeleton } from "@/components/encore/EventCardSkeleton";
@@ -48,7 +48,7 @@ export const Route = createFileRoute("/")({
   validateSearch: searchSchema,
   loaderDeps: ({ search: { view: _v, sort: _s, ...f } }) => f,
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(eventsQuery(deps)),
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Encore — Live events, booked in seconds" },
       {
@@ -63,6 +63,12 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...(loaderData?.[0] && eventImage(loaderData[0]).startsWith("https://")
+        ? [
+            { property: "og:image", content: eventImage(loaderData[0]) },
+            { name: "twitter:image", content: eventImage(loaderData[0]) },
+          ]
+        : []),
     ],
   }),
   component: Home,
@@ -161,66 +167,36 @@ function Home() {
 
   return (
     <main>
-      {/* HERO */}
-      <section className="relative isolate min-h-[640px] overflow-hidden border-b border-border">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--color-primary)_0%,transparent_60%)] opacity-30" />
-        <LiveStage />
-        <div className="relative mx-auto flex max-w-5xl flex-col items-center px-4 pb-56 pt-20 text-center sm:pt-28">
-          <span className="animate-rise inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] backdrop-blur">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-destructive opacity-75" />
-              <span className="relative inline-flex size-2 rounded-full bg-destructive" />
-            </span>
-            Live across India
-          </span>
-          <h1
-            className="animate-rise mt-6 font-display text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl"
-            style={{ animationDelay: "80ms" }}
-          >
-            Feel it <span className="text-stage">live.</span>
-            <br /> Book it <span className="italic text-accent">now.</span>
-          </h1>
-          <p
-            className="animate-rise mt-5 max-w-xl text-base text-muted-foreground sm:text-lg"
-            style={{ animationDelay: "160ms" }}
-          >
-            Concerts, cricket, theatre, comedy and festivals — find your night and grab seats before
-            they're gone.
-          </p>
+      <FeaturedEvents events={raw.slice(0, 5)} />
+      {raw.length === 0 && (
+        <section className="mx-auto max-w-7xl px-5 py-12 sm:px-10">
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">encore.</p>
+          <h1 className="mt-3 font-display text-3xl font-bold">Feel it live. Book it now.</h1>
+        </section>
+      )}
+      <section aria-label="Event search" className="border-b border-border bg-card">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10 lg:px-12">
+          <div className="shrink-0">
+            <p className="font-display text-sm font-semibold">Your next great night</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {search.city ? `Live in ${search.city}` : "Live across India"}
+            </p>
+          </div>
           <form
             onSubmit={onSubmit}
-            className="animate-rise mt-8 flex w-full max-w-2xl items-center gap-2 rounded-full border border-border bg-background/80 p-2 shadow-glow backdrop-blur-xl"
-            style={{ animationDelay: "240ms" }}
+            className="flex w-full max-w-2xl items-center gap-2 rounded-lg border border-border bg-background p-1.5"
           >
-            <Search className="ml-3 size-5 shrink-0 text-muted-foreground" />
+            <Search className="ml-2 size-5 shrink-0 text-muted-foreground" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search events, venues, cities or codes…"
+              placeholder="Search events, venues or codes…"
               aria-label="Search events"
-              className="h-11 min-w-0 border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
+              className="h-10 min-w-0 border-0 bg-transparent shadow-none focus-visible:ring-0"
             />
-            <div className="relative hidden shrink-0 items-center border-l border-border pl-2 sm:flex">
-              <MapPin className="pointer-events-none absolute left-4 size-4 text-primary" />
-              <select
-                aria-label="City"
-                value={search.city ?? ""}
-                onChange={(e) => set({ city: e.target.value || undefined })}
-                className="h-11 cursor-pointer appearance-none rounded-full bg-transparent pl-8 pr-3 text-sm font-medium outline-hidden"
-              >
-                <option value="" className="bg-card">
-                  All cities
-                </option>
-                {CITIES.map((c) => (
-                  <option key={c} value={c} className="bg-card">
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
             <Button
               type="submit"
-              className="h-11 shrink-0 rounded-full bg-stage px-6 font-semibold text-primary-foreground"
+              className="h-10 shrink-0 bg-stage px-4 font-semibold text-primary-foreground"
             >
               Search
             </Button>
