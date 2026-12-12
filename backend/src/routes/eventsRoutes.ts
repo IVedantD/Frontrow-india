@@ -36,21 +36,21 @@ export function createEventsRouter(
 ): Router {
   const router = Router();
 
-  router.get("/", optionalAuth, (req, res) => {
+  router.get("/", optionalAuth, async (req, res) => {
     const includePast = req.query.includePast === "true" && req.user?.role === "admin";
-    res.json(eventsService.listUpcoming(includePast));
+    res.json(await eventsService.listUpcoming(includePast));
   });
 
-  router.get("/past", (_req, res) => {
-    res.json(eventsService.listPast());
+  router.get("/past", async (_req, res) => {
+    res.json(await eventsService.listPast());
   });
 
-  router.get("/search", (req, res) => {
+  router.get("/search", async (req, res) => {
     const minPrice =
       req.query.minPrice !== undefined ? Number(req.query.minPrice) : undefined;
     const maxPrice =
       req.query.maxPrice !== undefined ? Number(req.query.maxPrice) : undefined;
-    const results = eventsService.search({
+    const results = await eventsService.search({
       q: typeof req.query.q === "string" ? req.query.q : undefined,
       category: typeof req.query.category === "string" ? req.query.category : undefined,
       city: typeof req.query.city === "string" ? req.query.city : undefined,
@@ -62,45 +62,45 @@ export function createEventsRouter(
     res.json(results);
   });
 
-  router.get("/:id", (req, res) => {
-    res.json(eventsService.getById(String(req.params.id)));
+  router.get("/:id", async (req, res) => {
+    res.json(await eventsService.getById(String(req.params.id)));
   });
 
-  router.post("/", requireAuth, requireAdmin, (req, res) => {
+  router.post("/", requireAuth, requireAdmin, async (req, res) => {
     const parsed = createEventSchema.safeParse(req.body);
     if (!parsed.success) {
       throw new AppError(parsed.error.issues[0]?.message ?? "Invalid event payload", 400);
     }
-    const created = eventsService.create({
+    const created = await eventsService.create({
       ...parsed.data,
       image_url: parsed.data.image_url || null,
     });
     res.status(201).json(created);
   });
 
-  router.put("/:id", requireAuth, requireAdmin, (req, res) => {
+  router.put("/:id", requireAuth, requireAdmin, async (req, res) => {
     const parsed = updateEventSchema.safeParse(req.body);
     if (!parsed.success) {
       throw new AppError(parsed.error.issues[0]?.message ?? "Invalid event update", 400);
     }
-    const updated = eventsService.update(String(req.params.id), {
+    const updated = await eventsService.update(String(req.params.id), {
       ...parsed.data,
       image_url: parsed.data.image_url === "" ? null : parsed.data.image_url,
     });
     res.json(updated);
   });
 
-  router.delete("/:id", requireAuth, requireAdmin, (req, res) => {
-    eventsService.delete(String(req.params.id));
+  router.delete("/:id", requireAuth, requireAdmin, async (req, res) => {
+    await eventsService.delete(String(req.params.id));
     res.status(204).send();
   });
 
-  router.post("/:id/book", requireAuth, (req, res) => {
+  router.post("/:id/book", requireAuth, async (req, res) => {
     const parsed = bookSchema.safeParse(req.body);
     if (!parsed.success) {
       throw new AppError(parsed.error.issues[0]?.message ?? "Invalid ticket count", 400);
     }
-    const booking = bookingsService.bookEvent(
+    const booking = await bookingsService.bookEvent(
       req.user!.sub,
       String(req.params.id),
       parsed.data.tickets,
@@ -108,19 +108,18 @@ export function createEventsRouter(
     res.status(201).json(booking);
   });
 
-  router.post("/:id/add-seats", requireAuth, requireAdmin, (req, res) => {
+  router.post("/:id/add-seats", requireAuth, requireAdmin, async (req, res) => {
     const parsed = addSeatsSchema.safeParse(req.body);
     if (!parsed.success) {
       throw new AppError(parsed.error.issues[0]?.message ?? "Invalid seat count", 400);
     }
-    const updated = eventsService.addSeats(String(req.params.id), parsed.data.seats);
+    const updated = await eventsService.addSeats(String(req.params.id), parsed.data.seats);
     res.json(updated);
   });
 
-  router.get("/:id/bookings", requireAuth, requireAdmin, (req, res) => {
-    res.json(bookingsService.getEventBookings(String(req.params.id)));
+  router.get("/:id/bookings", requireAuth, requireAdmin, async (req, res) => {
+    res.json(await bookingsService.getEventBookings(String(req.params.id)));
   });
 
   return router;
 }
-

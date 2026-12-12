@@ -1,6 +1,5 @@
-import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
-import type { DbInstance } from "./database.js";
+import { EventModel, UserModel } from "./models.js";
 import { EventsService, type CreateEventInput } from "../services/eventsService.js";
 
 const daysFromNow = (days: number, hour = 19) => {
@@ -193,40 +192,32 @@ const SAMPLE_EVENTS: CreateEventInput[] = [
   },
 ];
 
-export function seedDatabase(db: DbInstance): void {
-  const checkUser = db.prepare("SELECT id FROM users WHERE email = ?");
-  const insertUser = db.prepare(
-    "INSERT INTO users (id, name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-  );
-  const now = new Date().toISOString();
-
+export async function seedDatabase(): Promise<void> {
   const demoUsers = [
     { name: "Encore Admin", email: "admin@encore.events", pass: "Admin@123", role: "admin" },
     { name: "Demo Fan", email: "user@encore.events", pass: "User@123", role: "user" },
   ] as const;
 
   for (const u of demoUsers) {
-    if (!checkUser.get(u.email)) {
-      insertUser.run(
-        crypto.randomUUID(),
-        u.name,
-        u.email,
-        bcrypt.hashSync(u.pass, 10),
-        u.role,
-        now,
-      );
+    const exists = await UserModel.findOne({ email: u.email }).lean();
+    if (!exists) {
+      await UserModel.create({
+        name: u.name,
+        email: u.email,
+        password_hash: bcrypt.hashSync(u.pass, 10),
+        role: u.role,
+        created_at: new Date().toISOString(),
+      });
     }
   }
 
-  const events = new EventsService(db);
-  const check = db.prepare("SELECT id, image_url FROM events WHERE event_code = ?");
-  const patchImage = db.prepare("UPDATE events SET image_url = ? WHERE id = ?");
+  const events = new EventsService();
   for (const item of SAMPLE_EVENTS) {
-    const existing = check.get(item.event_code) as { id: string; image_url: string | null } | undefined;
+    const existing = await EventModel.findOne({ event_code: item.event_code }).lean();
     if (!existing) {
-      events.create(item);
+      await events.create(item);
     } else if (!existing.image_url && item.image_url) {
-      patchImage.run(item.image_url, existing.id);
+      await EventModel.findByIdAndUpdate(existing._id, { $set: { image_url: item.image_url } });
     }
   }
 }

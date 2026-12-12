@@ -1,5 +1,5 @@
-import crypto from "node:crypto";
-import type { DbInstance } from "../db/database.js";
+import mongoose from "mongoose";
+import { EventModel, type EventDoc } from "../db/models.js";
 import { AppError } from "../errors/AppError.js";
 
 export type EventCategory =
@@ -49,198 +49,174 @@ export interface SearchEventsFilters {
   maxPrice?: number;
 }
 
+export function serializeEvent(doc: EventDoc): EventRecord {
+  return {
+    id: doc._id.toString(),
+    event_code: doc.event_code,
+    name: doc.name,
+    venue: doc.venue,
+    city: doc.city ?? "",
+    category: doc.category as EventCategory,
+    starts_at: doc.starts_at,
+    ticket_price: Number(doc.ticket_price),
+    seats_available: Number(doc.seats_available),
+    description: doc.description ?? "",
+    image_url: doc.image_url ?? null,
+    created_at: doc.created_at,
+    updated_at: doc.updated_at,
+  };
+}
+
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export class EventsService {
-  constructor(private db: DbInstance) {}
-
-  listUpcoming(includePast = false): EventRecord[] {
-    if (includePast) {
-      return this.db
-        .prepare("SELECT * FROM events ORDER BY starts_at ASC")
-        .all() as EventRecord[];
-    }
-    const now = new Date().toISOString();
-    return this.db
-      .prepare("SELECT * FROM events WHERE starts_at > ? ORDER BY starts_at ASC")
-      .all(now) as EventRecord[];
+  async listUpcoming(includePast = false): Promise<EventRecord[]> {
+    const query = includePast ? {} : { starts_at: { $gt: new Date().toISOString() } };
+    const docs = (await EventModel.find(query).sort({ starts_at: 1 }).lean()) as EventDoc[];
+    return docs.map(serializeEvent);
   }
 
-  listPast(): EventRecord[] {
-    const now = new Date().toISOString();
-    return this.db
-      .prepare("SELECT * FROM events WHERE starts_at < ? ORDER BY starts_at DESC")
-      .all(now) as EventRecord[];
+  async listPast(): Promise<EventRecord[]> {
+    const docs = (await EventModel.find({ starts_at: { $lt: new Date().toISOString() } })
+      .sort({ starts_at: -1 })
+      .lean()) as EventDoc[];
+    return docs.map(serializeEvent);
   }
 
-  search(filters: SearchEventsFilters): EventRecord[] {
-    const clauses: string[] = [];
-    const params: unknown[] = [];
+  async search(filters: SearchEventsFilters): Promise<EventRecord[]> {
+    const filter: Record<string, unknown> = {};
+    const startsAt: Record<string, string> = {};
 
-    if (filters.from) {
-      clauses.push("starts_at >= ?");
-      params.push(new Date(filters.from).toISOString());
-    } else {
-      clauses.push("starts_at > ?");
-      params.push(new Date().toISOString());
-    }
+    startsAt.$gte = filters.from
+      ? new Date(filters.from).toISOString()
+      : new Date().toISOString();
 
     if (filters.to) {
       const end = filters.to.includes("T") ? filters.to : `${filters.to}T23:59:59.999Z`;
-      clauses.push("starts_at <= ?");
-      params.push(new Date(end).toISOString());
+      startsAt.$lte = new Date(end).toISOString();
     }
+    filter.starts_at = startsAt;
 
     if (filters.q?.trim()) {
-      const term = `%${filters.q.trim()}%`;
-      clauses.push("(name LIKE ? OR venue LIKE ? OR city LIKE ? OR event_code LIKE ?)");
-      params.push(term, term, term, term);
+      const rx = new RegExp(escapeRegex(filters.q.trim()), "i");
+      filter.$or = [{ name: rx }, { venue: rx }, { city: rx }, { event_code: rx }];
     }
 
-    if (filters.category) {
-      clauses.push("category = ?");
-      params.push(filters.category);
+    if (filters.category) filter.category = filters.category;
+    if (filters.city) filter.city = filters.city;
+
+    if (
+      (filters.minPrice !== undefined && !Number.isNaN(filters.minPrice)) ||
+      (filters.maxPrice !== undefined && !Number.isNaN(filters.maxPrice))
+    ) {
+      const price: Record<string, number> = {};
+      if (filters.minPrice !== undefined && !Number.isNaN(filters.minPrice)) {
+        price.$gte = filters.minPrice;
+      }
+      if (filters.maxPrice !== undefined && !Number.isNaN(filters.maxPrice)) {
+        price.$lte = filters.maxPrice;
+      }
+      filter.ticket_price = price;
     }
 
-    if (filters.city) {
-      clauses.push("city = ?");
-      params.push(filters.city);
-    }
-
-    if (filters.minPrice !== undefined && !Number.isNaN(filters.minPrice)) {
-      clauses.push("ticket_price >= ?");
-      params.push(filters.minPrice);
-    }
-
-    if (filters.maxPrice !== undefined && !Number.isNaN(filters.maxPrice)) {
-      clauses.push("ticket_price <= ?");
-      params.push(filters.maxPrice);
-    }
-
-    const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
-    return this.db
-      .prepare(`SELECT * FROM events ${where} ORDER BY starts_at ASC`)
-      .all(...params) as EventRecord[];
+    const docs = (await EventModel.find(filter).sort({ starts_at: 1 }).lean()) as EventDoc[];
+    return docs.map(serializeEvent);
   }
 
-  getById(id: string): EventRecord {
-    const row = this.db.prepare("SELECT * FROM events WHERE id = ?").get(id) as
-      | EventRecord
-      | undefined;
-    if (!row) throw new AppError("Event not found", 404);
-    return row;
+  async getById(id: string): Promise<EventRecord> {
+    if (!mongoose.isValidObjectId(id)) {
+      throw new AppError("Event not found", 404);
+    }
+    const doc = (await EventModel.findById(id).lean()) as EventDoc | null;
+    if (!doc) throw new AppError("Event not found", 404);
+    return serializeEvent(doc);
   }
 
-  create(input: CreateEventInput): EventRecord {
+  async create(input: CreateEventInput): Promise<EventRecord> {
     const code = input.event_code.trim().toUpperCase();
-    const dup = this.db
-      .prepare("SELECT id FROM events WHERE event_code = ?")
-      .get(code) as { id: string } | undefined;
+    const dup = await EventModel.findOne({ event_code: code }).lean();
     if (dup) {
       throw new AppError("An event with this code already exists", 409);
     }
 
-    const id = crypto.randomUUID();
     const now = new Date().toISOString();
-    const startsAt = new Date(input.starts_at).toISOString();
+    const doc = (await EventModel.create({
+      event_code: code,
+      name: input.name.trim(),
+      venue: input.venue.trim(),
+      city: (input.city ?? "").trim(),
+      category: input.category,
+      starts_at: new Date(input.starts_at).toISOString(),
+      ticket_price: input.ticket_price,
+      seats_available: input.seats_available,
+      description: (input.description ?? "").trim(),
+      image_url: input.image_url ?? null,
+      created_at: now,
+      updated_at: now,
+    })) as EventDoc;
 
-    this.db
-      .prepare(
-        `INSERT INTO events (
-          id, event_code, name, venue, city, category, starts_at,
-          ticket_price, seats_available, description, image_url, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        id,
-        code,
-        input.name.trim(),
-        input.venue.trim(),
-        (input.city ?? "").trim(),
-        input.category,
-        startsAt,
-        input.ticket_price,
-        input.seats_available,
-        (input.description ?? "").trim(),
-        input.image_url ?? null,
-        now,
-        now,
-      );
-
-    return this.getById(id);
+    return serializeEvent(doc);
   }
 
-  update(id: string, patch: Partial<CreateEventInput>): EventRecord {
-    const existing = this.getById(id);
+  async update(id: string, patch: Partial<CreateEventInput>): Promise<EventRecord> {
+    if (!mongoose.isValidObjectId(id)) {
+      throw new AppError("Event not found", 404);
+    }
+    const existing = (await EventModel.findById(id).lean()) as EventDoc | null;
+    if (!existing) throw new AppError("Event not found", 404);
 
     if (patch.event_code !== undefined) {
       const code = patch.event_code.trim().toUpperCase();
-      const dup = this.db
-        .prepare("SELECT id FROM events WHERE event_code = ? AND id != ?")
-        .get(code, id) as { id: string } | undefined;
+      const dup = await EventModel.findOne({ event_code: code, _id: { $ne: id } }).lean();
       if (dup) {
         throw new AppError("An event with this code already exists", 409);
       }
     }
 
-    const next = {
-      event_code: patch.event_code ? patch.event_code.trim().toUpperCase() : existing.event_code,
-      name: patch.name !== undefined ? patch.name.trim() : existing.name,
-      venue: patch.venue !== undefined ? patch.venue.trim() : existing.venue,
-      city: patch.city !== undefined ? patch.city.trim() : existing.city,
-      category: patch.category ?? existing.category,
-      starts_at: patch.starts_at ? new Date(patch.starts_at).toISOString() : existing.starts_at,
-      ticket_price: patch.ticket_price ?? existing.ticket_price,
-      seats_available: patch.seats_available ?? existing.seats_available,
-      description:
-        patch.description !== undefined ? patch.description.trim() : existing.description,
-      image_url: patch.image_url !== undefined ? patch.image_url : existing.image_url,
-      updated_at: new Date().toISOString(),
-    };
+    const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (patch.event_code !== undefined) update.event_code = patch.event_code.trim().toUpperCase();
+    if (patch.name !== undefined) update.name = patch.name.trim();
+    if (patch.venue !== undefined) update.venue = patch.venue.trim();
+    if (patch.city !== undefined) update.city = patch.city.trim();
+    if (patch.category !== undefined) update.category = patch.category;
+    if (patch.starts_at !== undefined) update.starts_at = new Date(patch.starts_at).toISOString();
+    if (patch.ticket_price !== undefined) update.ticket_price = patch.ticket_price;
+    if (patch.seats_available !== undefined) update.seats_available = patch.seats_available;
+    if (patch.description !== undefined) update.description = patch.description.trim();
+    if (patch.image_url !== undefined) update.image_url = patch.image_url;
 
-    this.db
-      .prepare(
-        `UPDATE events SET
-          event_code = ?, name = ?, venue = ?, city = ?, category = ?,
-          starts_at = ?, ticket_price = ?, seats_available = ?,
-          description = ?, image_url = ?, updated_at = ?
-         WHERE id = ?`,
-      )
-      .run(
-        next.event_code,
-        next.name,
-        next.venue,
-        next.city,
-        next.category,
-        next.starts_at,
-        next.ticket_price,
-        next.seats_available,
-        next.description,
-        next.image_url,
-        next.updated_at,
-        id,
-      );
-
-    return this.getById(id);
+    const updated = (await EventModel.findByIdAndUpdate(
+      id,
+      { $set: update },
+      { returnDocument: "after" },
+    ).lean()) as EventDoc | null;
+    if (!updated) throw new AppError("Event not found", 404);
+    return serializeEvent(updated);
   }
 
-  delete(id: string): void {
-    const info = this.db.prepare("DELETE FROM events WHERE id = ?").run(id);
-    if (info.changes === 0) {
+  async delete(id: string): Promise<void> {
+    if (!mongoose.isValidObjectId(id)) {
       throw new AppError("Event not found", 404);
     }
+    const deleted = await EventModel.findByIdAndDelete(id).lean();
+    if (!deleted) throw new AppError("Event not found", 404);
   }
 
-  addSeats(id: string, seats: number): EventRecord {
+  async addSeats(id: string, seats: number): Promise<EventRecord> {
     if (!Number.isInteger(seats) || seats < 1) {
       throw new AppError("Seats must be a whole number of at least 1", 400);
     }
-    const now = new Date().toISOString();
-    const info = this.db
-      .prepare("UPDATE events SET seats_available = seats_available + ?, updated_at = ? WHERE id = ?")
-      .run(seats, now, id);
-    if (info.changes === 0) {
+    if (!mongoose.isValidObjectId(id)) {
       throw new AppError("Event not found", 404);
     }
-    return this.getById(id);
+    const updated = (await EventModel.findByIdAndUpdate(
+      id,
+      { $inc: { seats_available: seats }, $set: { updated_at: new Date().toISOString() } },
+      { returnDocument: "after" },
+    ).lean()) as EventDoc | null;
+    if (!updated) throw new AppError("Event not found", 404);
+    return serializeEvent(updated);
   }
 }
-

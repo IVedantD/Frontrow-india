@@ -1,16 +1,12 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { MongoMemoryServer } from "mongodb-memory-server";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
-import { openDatabase } from "../src/db/database.js";
+import { connectDatabase, disconnectDatabase } from "../src/db/database.js";
 
 describe("Encore Event Ticket Booking API (TDD)", () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "encore-api-test-"));
-  const dbPath = path.join(tmpDir, "test.db");
-  const db = openDatabase(dbPath);
-  const app = createApp(db);
+  let mongod: MongoMemoryServer;
+  const app = createApp();
 
   let adminToken = "";
   let userToken = "";
@@ -22,13 +18,14 @@ describe("Encore Event Ticket Booking API (TDD)", () => {
   const futureIso = new Date(Date.now() + 7 * 24 * 3600_000).toISOString();
   const pastIso = new Date(Date.now() - 24 * 3600_000).toISOString();
 
-  beforeAll(() => {
-    // Database is initialized via openDatabase(dbPath)
-  });
+  beforeAll(async () => {
+    mongod = await MongoMemoryServer.create();
+    await connectDatabase(mongod.getUri());
+  }, 300_000);
 
-  afterAll(() => {
-    db.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+  afterAll(async () => {
+    await disconnectDatabase();
+    if (mongod) await mongod.stop();
   });
 
   describe("Auth (/api/auth)", () => {

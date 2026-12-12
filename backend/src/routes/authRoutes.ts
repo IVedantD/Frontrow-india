@@ -17,24 +17,27 @@ const loginSchema = z.object({
 export function createAuthRouter(authService: AuthService): Router {
   const router = Router();
 
-  router.post("/register", (req, res) => {
+  router.post("/register", async (req, res) => {
     const parsed = registerSchema.safeParse(req.body);
     if (!parsed.success) {
       throw new AppError(parsed.error.issues[0]?.message ?? "Invalid registration details", 400);
     }
-    const result = authService.register(parsed.data.name, parsed.data.email, parsed.data.password);
+    const result = await authService.register(
+      parsed.data.name,
+      parsed.data.email,
+      parsed.data.password,
+    );
     res.status(201).json(result);
   });
 
-  router.post("/login", (req, res) => {
+  router.post("/login", async (req, res) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) {
       throw new AppError(parsed.error.issues[0]?.message ?? "Invalid login details", 400);
     }
-    const result = authService.login(parsed.data.email, parsed.data.password);
+    const result = await authService.login(parsed.data.email, parsed.data.password);
     res.status(200).json(result);
   });
 
   return router;
 }
-

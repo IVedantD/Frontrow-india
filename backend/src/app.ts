@@ -3,7 +3,6 @@ import express, { type NextFunction, type Request, type Response } from "express
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import swaggerUi from "swagger-ui-express";
-import type { DbInstance } from "./db/database.js";
 import { openApiSpec } from "./docs/openapi.js";
 import { AppError } from "./errors/AppError.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
@@ -13,7 +12,7 @@ import { AuthService } from "./services/authService.js";
 import { BookingsService } from "./services/bookingsService.js";
 import { EventsService } from "./services/eventsService.js";
 
-export function createApp(db: DbInstance) {
+export function createApp() {
   const app = express();
   const isTest = process.env.VITEST === "true" || process.env.NODE_ENV === "test";
 
@@ -53,12 +52,12 @@ export function createApp(db: DbInstance) {
     );
   }
 
-  const authService = new AuthService(db);
-  const eventsService = new EventsService(db);
-  const bookingsService = new BookingsService(db);
+  const authService = new AuthService();
+  const eventsService = new EventsService();
+  const bookingsService = new BookingsService();
 
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true, service: "encore-backend" });
+    res.json({ ok: true, service: "encore-backend", db: "mongodb" });
   });
 
   app.get("/api/docs.json", (_req, res) => {
