@@ -24,12 +24,18 @@ export function TicketPass({ booking }: { booking: Pass }) {
   const [qr, setQr] = useState<string | null>(null);
   useEffect(() => {
     if (!open || qr) return;
+    let cancelled = false;
     import("qrcode").then((QR) =>
       QR.toDataURL(`ENCORE|${booking.id}|${booking.event.event_code}|${booking.tickets}`, {
         margin: 1,
         width: 360,
-      }).then(setQr),
+      }).then((url) => {
+        if (!cancelled) setQr(url);
+      }),
     );
+    return () => {
+      cancelled = true;
+    };
   }, [open, qr, booking]);
   const ref = booking.id.slice(0, 8).toUpperCase();
   return (

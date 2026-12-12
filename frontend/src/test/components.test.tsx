@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -8,6 +8,10 @@ import { TicketPass } from "@/components/encore/TicketPass";
 import { AuthPage } from "@/pages/AuthPage";
 import { isOnlineEvent } from "@/lib/events";
 import type { EventRow } from "@/api/types";
+
+afterEach(() => {
+  cleanup();
+});
 
 function wrap(ui: React.ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -65,7 +69,7 @@ describe("Live stream / online events", () => {
     expect(isOnlineEvent({ city: "Mumbai", venue: "Jio World Garden" })).toBe(false);
   });
 
-  it("shows live stream QR instructions on TicketPass for online events", () => {
+  it("shows live stream QR instructions on TicketPass for online events", async () => {
     wrap(
       <TicketPass
         booking={{
@@ -84,6 +88,7 @@ describe("Live stream / online events", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /Pass/i }));
     expect(screen.getByText("Scan this QR to join live stream")).toBeInTheDocument();
+    expect(await screen.findByAltText(/QR code for booking BK-12345/i)).toBeInTheDocument();
   });
 });
 

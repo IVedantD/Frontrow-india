@@ -108,8 +108,8 @@ export function BookDialog({
         {disabledReason ?? "Book"}
       </Button>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-h-[92vh] overflow-y-auto border-border p-0 sm:max-w-md">
-          <div className="bg-stage p-6 text-primary-foreground">
+        <DialogContent className="overflow-hidden border-border p-0 sm:max-w-md">
+          <div className="bg-stage p-5 text-primary-foreground">
             <DialogHeader>
               <DialogTitle className="font-display text-2xl">
                 {booked ? "You're in!" : event.name}
@@ -121,7 +121,7 @@ export function BookDialog({
               </DialogDescription>
             </DialogHeader>
           </div>
-          <div className="relative px-6 pb-6 pt-8">
+          <div className="relative overflow-hidden px-6 pb-5 pt-6">
             <div className="absolute inset-x-0 top-0 flex -translate-y-1/2 justify-between">
               <span className="-ml-3 size-6 rounded-full bg-background" />
               <span className="mx-4 flex-1 self-center border-t-2 border-dashed border-border" />
