@@ -25,7 +25,10 @@ export function LiveStage() {
   }, []);
 
   return (
-    <div className={`pointer-events-none absolute inset-0 overflow-hidden ${paused ? "paused" : ""}`} aria-hidden="false">
+    <div
+      className={`pointer-events-none absolute inset-0 overflow-hidden ${paused ? "paused" : ""}`}
+      aria-hidden="false"
+    >
       <div className="absolute inset-0 grain opacity-40" />
       {/* spotlights */}
       {[12, 38, 62, 88].map((x, i) => (
@@ -45,13 +48,23 @@ export function LiveStage() {
         <span
           key={i}
           className="animate-float absolute bottom-24 rounded-full bg-accent"
-          style={{ left: `${s.left}%`, width: s.size, height: s.size, animationDelay: `${s.delay}s`, boxShadow: "0 0 12px var(--accent)" }}
+          style={{
+            left: `${s.left}%`,
+            width: s.size,
+            height: s.size,
+            animationDelay: `${s.delay}s`,
+            boxShadow: "0 0 12px var(--accent)",
+          }}
         />
       ))}
       {/* equalizer */}
       <div className="absolute inset-x-0 bottom-28 flex h-24 items-end justify-center gap-1.5 opacity-30">
         {BARS.map((d, i) => (
-          <span key={i} className="animate-eq w-1.5 rounded-full bg-stage" style={{ height: "100%", animationDelay: `-${d}s` }} />
+          <span
+            key={i}
+            className="animate-eq w-1.5 rounded-full bg-stage"
+            style={{ height: "100%", animationDelay: `-${d}s` }}
+          />
         ))}
       </div>
       {/* crowd, backlit */}
@@ -66,7 +79,9 @@ export function LiveStage() {
             <div className="relative" style={{ height: c.h, width: 34 }}>
               <div className="absolute left-1/2 top-0 size-6 -translate-x-1/2 rounded-full bg-background" />
               <div className="absolute inset-x-0 bottom-0 top-5 rounded-t-[18px] bg-background" />
-              {c.arm && <div className="absolute -top-8 right-0 h-12 w-2 rotate-12 rounded-full bg-background" />}
+              {c.arm && (
+                <div className="absolute -top-8 right-0 h-12 w-2 rotate-12 rounded-full bg-background" />
+              )}
             </div>
           </div>
         ))}

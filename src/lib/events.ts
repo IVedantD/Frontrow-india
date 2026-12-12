@@ -12,7 +12,14 @@ export type EventRow = Database["public"]["Tables"]["events"]["Row"];
 export type EventCategory = Database["public"]["Enums"]["event_category"];
 export type BookingRow = Database["public"]["Tables"]["bookings"]["Row"];
 
-export const CATEGORIES: EventCategory[] = ["concert", "conference", "sports", "theatre", "comedy", "festival"];
+export const CATEGORIES: EventCategory[] = [
+  "concert",
+  "conference",
+  "sports",
+  "theatre",
+  "comedy",
+  "festival",
+];
 
 const CATEGORY_ART: Record<EventCategory, string> = {
   concert: concert.url,
@@ -28,7 +35,11 @@ export function eventImage(e: Pick<EventRow, "image_url" | "category">): string 
 }
 
 export function formatINR(n: number): string {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(n);
 }
 
 export interface EventFilters {
@@ -51,9 +62,13 @@ export const eventsQuery = (f: EventFilters) =>
       if (f.to) q = q.lte("starts_at", new Date(`${f.to}T23:59:59`).toISOString());
       if (f.q) {
         const term = f.q.replace(/[,%()]/g, " ").trim();
-        if (term) q = q.or(`name.ilike.%${term}%,venue.ilike.%${term}%,city.ilike.%${term}%,event_code.ilike.%${term}%`);
+        if (term)
+          q = q.or(
+            `name.ilike.%${term}%,venue.ilike.%${term}%,city.ilike.%${term}%,event_code.ilike.%${term}%`,
+          );
       }
-      if (f.category && (CATEGORIES as string[]).includes(f.category)) q = q.eq("category", f.category as EventCategory);
+      if (f.category && (CATEGORIES as string[]).includes(f.category))
+        q = q.eq("category", f.category as EventCategory);
       if (f.city) q = q.eq("city", f.city);
       if (f.minPrice !== undefined) q = q.gte("ticket_price", f.minPrice);
       if (f.maxPrice !== undefined) q = q.lte("ticket_price", f.maxPrice);
@@ -67,7 +82,10 @@ export const allEventsQuery = () =>
   queryOptions({
     queryKey: ["events", "all"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("events").select("*").order("starts_at", { ascending: true });
+      const { data, error } = await supabase
+        .from("events")
+        .select("*")
+        .order("starts_at", { ascending: true });
       if (error) throw new Error(error.message);
       return data;
     },
@@ -98,10 +116,24 @@ export const myBookingsQuery = () =>
 
 /** Turn a database exception into a friendly message. */
 export function friendlyError(e: unknown): string {
-  const msg = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: unknown }).message) : "Something went wrong";
+  const msg =
+    e instanceof Error
+      ? e.message
+      : typeof e === "object" && e && "message" in e
+        ? String((e as { message: unknown }).message)
+        : "Something went wrong";
   if (msg.includes("events_event_code_key")) return "An event with this code already exists";
   return msg;
 }
 
 /** Cities offered in the search picker and city strip; values match events.city exactly. */
-export const CITIES = ["Online", "New Delhi", "Mumbai", "Bengaluru", "Pune", "Hyderabad", "Kolkata", "Goa"] as const;
+export const CITIES = [
+  "Online",
+  "New Delhi",
+  "Mumbai",
+  "Bengaluru",
+  "Pune",
+  "Hyderabad",
+  "Kolkata",
+  "Goa",
+] as const;

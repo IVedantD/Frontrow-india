@@ -36,7 +36,11 @@ function AuthPage() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const parsed = schema.safeParse({ email: fd.get("email"), password: fd.get("password"), name: fd.get("name") || undefined });
+    const parsed = schema.safeParse({
+      email: fd.get("email"),
+      password: fd.get("password"),
+      name: fd.get("name") || undefined,
+    });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Invalid details");
       return;
@@ -46,7 +50,11 @@ function AuthPage() {
     const res =
       mode === "login"
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { full_name: name ?? "" } } });
+        : await supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: window.location.origin, data: { full_name: name ?? "" } },
+          });
     setBusy(false);
     if (res.error) {
       toast.error(res.error.message);
@@ -65,7 +73,10 @@ function AuthPage() {
     <main className="relative isolate grid min-h-[calc(100vh-4rem)] place-items-center overflow-hidden px-4 py-16">
       <LiveStage />
       <div className="animate-rise relative w-full max-w-md rounded-3xl border border-border bg-card/85 p-8 shadow-glow backdrop-blur-xl">
-        <div role="tablist" className="grid grid-cols-2 rounded-full bg-muted p-1 text-sm font-semibold">
+        <div
+          role="tablist"
+          className="grid grid-cols-2 rounded-full bg-muted p-1 text-sm font-semibold"
+        >
           {(["login", "register"] as const).map((m) => (
             <button
               key={m}
@@ -79,9 +90,13 @@ function AuthPage() {
             </button>
           ))}
         </div>
-        <h1 className="mt-8 font-display text-3xl font-bold">{mode === "login" ? "Welcome back." : "Join the crowd."}</h1>
+        <h1 className="mt-8 font-display text-3xl font-bold">
+          {mode === "login" ? "Welcome back." : "Join the crowd."}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {mode === "login" ? "Your seats are waiting." : "The first account created becomes the admin."}
+          {mode === "login"
+            ? "Your seats are waiting."
+            : "The first account created becomes the admin."}
         </p>
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           {mode === "register" && (
@@ -96,9 +111,20 @@ function AuthPage() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" name="password" type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={6} />
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              required
+              minLength={6}
+            />
           </div>
-          <Button type="submit" disabled={busy} className="h-12 w-full rounded-full bg-stage text-base font-semibold text-primary-foreground shadow-glow">
+          <Button
+            type="submit"
+            disabled={busy}
+            className="h-12 w-full rounded-full bg-stage text-base font-semibold text-primary-foreground shadow-glow"
+          >
             {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
           </Button>
         </form>

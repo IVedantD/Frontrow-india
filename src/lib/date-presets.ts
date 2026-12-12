@@ -11,7 +11,10 @@ export const DATE_PRESETS: { key: DatePreset; label: string }[] = [
 export function presetRange(p: DatePreset, now = new Date()): { from: string; to: string } {
   const d = (x: Date) => format(x, "yyyy-MM-dd");
   if (p === "today") return { from: d(now), to: d(now) };
-  if (p === "tomorrow") { const t = addDays(now, 1); return { from: d(t), to: d(t) }; }
+  if (p === "tomorrow") {
+    const t = addDays(now, 1);
+    return { from: d(t), to: d(t) };
+  }
   const day = now.getDay(); // 0 Sun … 6 Sat
   if (day === 0) return { from: d(now), to: d(now) };
   const sat = day === 6 ? now : addDays(now, 6 - day);

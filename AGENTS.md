@@ -39,3 +39,4 @@ use the editor.
 - User profile fields (name, gender, city, phone) live in `public.profiles` (owner-only RLS), created by the signup trigger.
 - Cancelling sets `refund_status='pending'` + `refund_amount` inside `cancel_booking`; no payment provider, so refunds stay pending.
 - E-tickets are generated client-side with jspdf + qrcode (`src/lib/ticket-pdf.ts`), dynamically imported on click.
+- Discovery/sorting/price presets/urgency/.ics/bookings-filter helpers live in `src/lib/discovery.ts` (pure, tested); `sort` is client-side and excluded from loaderDeps like `view`.

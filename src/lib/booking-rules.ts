@@ -34,7 +34,8 @@ export function canBook(event: EventLike, now: Date = new Date()): RuleResult {
 export function validateTickets(tickets: number, seatsAvailable: number): RuleResult {
   if (!Number.isInteger(tickets) || tickets < 1)
     return { ok: false, reason: "Tickets must be a whole number of at least 1" };
-  if (tickets > seatsAvailable) return { ok: false, reason: `Only ${seatsAvailable} seats available` };
+  if (tickets > seatsAvailable)
+    return { ok: false, reason: `Only ${seatsAvailable} seats available` };
   return { ok: true };
 }
 
@@ -49,7 +50,8 @@ export function canCancel(
   userId: string,
   now: Date = new Date(),
 ): RuleResult {
-  if (booking.user_id !== userId) return { ok: false, reason: "Only the person who booked can cancel" };
+  if (booking.user_id !== userId)
+    return { ok: false, reason: "Only the person who booked can cancel" };
   if (booking.status === "cancelled") return { ok: false, reason: "Already cancelled" };
   if (hasStarted(event, now)) return { ok: false, reason: "Event has started" };
   return { ok: true };
