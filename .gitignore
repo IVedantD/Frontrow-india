@@ -20,6 +20,18 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Environment & Database files
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+backend/data/
+data/
+coverage/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
