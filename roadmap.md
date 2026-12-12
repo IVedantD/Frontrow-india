@@ -2,4 +2,6 @@
 - [x] IndiaEve-inspired home: city picker, quick dates, calendar view, popular, city strip, story, About, Contact, footer
 - [x] BookMyShow-style upgrade: header city picker, sort + price chips, richer booking dialog, share/.ics, wallet tabs + QR pass, admin charts
 - [x] Replace the homepage hero with a featured-event carousel and remove the duplicate city picker
+- [x] Add accessible auto-play to the featured-event carousel while keeping manual controls
+- [x] Add Calendar and Past Events header navigation with a dedicated past-events page
 - [ ] Add screenshots + My AI Usage section to README (needs your input)

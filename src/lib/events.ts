@@ -42,6 +42,14 @@ export function formatINR(n: number): string {
   }).format(n);
 }
 
+/** Event times always use India Standard Time, including during server rendering. */
+export function formatEventDate(value: string, options: Intl.DateTimeFormatOptions): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    ...options,
+  }).format(new Date(value));
+}
+
 export interface EventFilters {
   q?: string | undefined;
   category?: string | undefined;

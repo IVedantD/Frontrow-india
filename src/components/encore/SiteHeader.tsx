@@ -1,6 +1,6 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Ticket, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { CalendarDays, History, Ticket, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,14 @@ export function SiteHeader() {
   const { user, isAdmin } = useAuth();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const viewing = useRouterState({
+    select: (state) => ({
+      home: state.location.pathname === "/",
+      calendar:
+        state.location.pathname === "/" &&
+        (state.location.search as { view?: string }).view === "calendar",
+    }),
+  });
 
   async function signOut() {
     await qc.cancelQueries();
@@ -19,17 +27,17 @@ export function SiteHeader() {
   }
 
   const link =
-    "rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground";
+    "rounded-full px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground sm:px-3";
   const active = { className: "bg-secondary text-foreground" };
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
         <Link to="/" className="flex shrink-0 items-center gap-2">
           <span className="grid size-8 place-items-center rounded-lg bg-stage shadow-glow">
             <Ticket className="size-4 text-primary-foreground" />
           </span>
-          <span className="font-display text-lg font-bold tracking-tight">
+          <span className="hidden font-display text-lg font-bold tracking-tight min-[420px]:inline">
             encore<span className="text-primary">.</span>
           </span>
         </Link>
@@ -39,11 +47,31 @@ export function SiteHeader() {
         <nav className="flex min-w-0 items-center gap-1">
           <Link
             to="/"
-            className={`${link} hidden sm:inline-flex`}
+            className={`${link} hidden sm:inline-flex ${viewing.home && !viewing.calendar ? "bg-secondary text-foreground" : ""}`}
             activeOptions={{ exact: true }}
-            activeProps={active}
           >
             Discover
+          </Link>
+          <Link
+            to="/"
+            search={{ view: "calendar" }}
+            hash="events"
+            className={`${link} inline-flex items-center gap-1.5 ${viewing.calendar ? "bg-secondary text-foreground" : ""}`}
+            activeOptions={{ exact: true }}
+            aria-current={viewing.calendar ? "page" : undefined}
+          >
+            <CalendarDays className="size-4" />
+            <span className="hidden md:inline">Calendar</span>
+            <span className="sr-only md:hidden">Calendar</span>
+          </Link>
+          <Link
+            to="/past-events"
+            className={`${link} inline-flex items-center gap-1.5`}
+            activeProps={active}
+          >
+            <History className="size-4" />
+            <span className="hidden md:inline">Past Events</span>
+            <span className="sr-only md:hidden">Past Events</span>
           </Link>
           {user && (
             <Link to="/bookings" className={link} activeProps={active}>

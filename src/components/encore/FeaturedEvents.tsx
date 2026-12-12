@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import useEmblaCarousel from "embla-carousel-react";
-import { ArrowRight, ChevronLeft, ChevronRight, CalendarDays, MapPin } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  CalendarDays,
+  MapPin,
+  Pause,
+  Play,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { eventImage, formatINR, type EventRow } from "@/lib/events";
 
@@ -13,10 +21,15 @@ const date = (value: string) =>
     weekday: "short",
   }).format(new Date(value));
 
+const AUTOPLAY_DELAY = 5000;
+
 export function FeaturedEvents({ events }: { events: EventRow[] }) {
   const [viewport, carousel] = useEmblaCarousel({ loop: events.length > 1 });
   const [selected, setSelected] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [interacting, setInteracting] = useState(false);
   const sync = useCallback(() => setSelected(carousel?.selectedScrollSnap() ?? 0), [carousel]);
+
   useEffect(() => {
     if (!carousel) return;
     sync();
@@ -26,6 +39,24 @@ export function FeaturedEvents({ events }: { events: EventRow[] }) {
     };
   }, [carousel, sync]);
 
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const respectPreference = () => {
+      if (preference.matches) setPlaying(false);
+    };
+    respectPreference();
+    preference.addEventListener("change", respectPreference);
+    return () => preference.removeEventListener("change", respectPreference);
+  }, []);
+
+  useEffect(() => {
+    if (!carousel || events.length < 2 || !playing || interacting) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) carousel.scrollNext();
+    }, AUTOPLAY_DELAY);
+    return () => window.clearInterval(timer);
+  }, [carousel, events.length, interacting, playing, selected]);
+
   if (events.length === 0) return null;
 
   return (
@@ -33,8 +64,14 @@ export function FeaturedEvents({ events }: { events: EventRow[] }) {
       aria-label="Featured events"
       aria-roledescription="carousel"
       className="relative overflow-hidden border-b border-border bg-background"
+      onMouseEnter={() => setInteracting(true)}
+      onMouseLeave={() => setInteracting(false)}
+      onFocusCapture={() => setInteracting(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false);
+      }}
     >
-      <div ref={viewport} className="overflow-hidden">
+      <div ref={viewport} className="overflow-hidden" aria-live={playing ? "off" : "polite"}>
         <div className="flex touch-pan-y">
           {events.map((event, index) => (
             <div
@@ -124,9 +161,20 @@ export function FeaturedEvents({ events }: { events: EventRow[] }) {
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <span className="mr-2 text-xs tabular-nums text-foreground/70">
+            <span className="mr-2 hidden text-xs tabular-nums text-foreground/70 sm:inline">
               {String(selected + 1).padStart(2, "0")} / {String(events.length).padStart(2, "0")}
             </span>
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-full bg-background/50"
+              aria-label={playing ? "Pause automatic rotation" : "Start automatic rotation"}
+              title={playing ? "Pause auto-scroll" : "Start auto-scroll"}
+              aria-pressed={!playing}
+              onClick={() => setPlaying((value) => !value)}
+            >
+              {playing ? <Pause /> : <Play />}
+            </Button>
             <Button
               variant="outline"
               size="icon"
