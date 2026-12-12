@@ -1,13 +1,18 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Download, Minus, Plus, Ticket, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { totalPrice, validateTickets } from "@/lib/booking-rules";
-import { formatINR, friendlyError, type EventRow } from "@/lib/events";
+import { bookingPricing, validateTickets } from "@/lib/booking-rules";
+import {
+  formatEventDate,
+  formatINR,
+  friendlyError,
+  myBookingsQuery,
+  type EventRow,
+} from "@/lib/events";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,7 +24,14 @@ import {
 import { SeatMeter } from "./SeatMeter";
 
 const PRESETS = [1, 2, 4, 6];
-type Booked = { id: string; tickets: number; unit_price: number; total_price: number };
+type Booked = {
+  id: string;
+  tickets: number;
+  unit_price: number;
+  total_price: number;
+  discount_percent: number;
+  discount_amount: number;
+};
 
 export function BookDialog({
   event,
@@ -36,10 +48,11 @@ export function BookDialog({
   const { user } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const history = useQuery({ ...myBookingsQuery(), enabled: !!user && open });
   const max = Math.min(event.seats_available, 10);
   const check = validateTickets(tickets, event.seats_available);
   const price = Number(event.ticket_price);
-  const total = totalPrice(price, tickets);
+  const pricing = bookingPricing(price, tickets, history.data?.length ?? 1);
 
   const book = useMutation({
     mutationFn: async () => {
@@ -55,7 +68,9 @@ export function BookDialog({
         id: data?.id ?? "",
         tickets,
         unit_price: Number(data?.unit_price ?? price),
-        total_price: Number(data?.total_price ?? total),
+        total_price: Number(data?.total_price ?? pricing.total),
+        discount_percent: Number(data?.discount_percent ?? pricing.discountPercent),
+        discount_amount: Number(data?.discount_amount ?? pricing.discountAmount),
       });
       qc.invalidateQueries({ queryKey: ["events"] });
       qc.invalidateQueries({ queryKey: ["bookings"] });
@@ -107,7 +122,7 @@ export function BookDialog({
               <DialogDescription className="text-primary-foreground/85">
                 {booked
                   ? event.name
-                  : `${event.venue}, ${event.city} · ${format(new Date(event.starts_at), "EEE d MMM, h:mm a")}`}
+                  : `${event.venue}, ${event.city} · ${formatEventDate(event.starts_at, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}`}
               </DialogDescription>
             </DialogHeader>
           </div>
@@ -131,6 +146,11 @@ export function BookDialog({
                   {booked.tickets} ticket{booked.tickets > 1 ? "s" : ""} ·{" "}
                   {formatINR(booked.total_price)}
                 </p>
+                {booked.discount_amount > 0 && (
+                  <p className="mt-2 text-sm font-semibold text-success">
+                    First-booking offer: you saved {formatINR(booked.discount_amount)}!
+                  </p>
+                )}
                 {booked.id && (
                   <p className="mt-1 font-mono text-xs text-muted-foreground">
                     Booking #{booked.id.slice(0, 8).toUpperCase()}
@@ -217,11 +237,23 @@ export function BookDialog({
                   </div>
                   <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal</span>
-                    <span>{formatINR(total)}</span>
+                    <span>{formatINR(pricing.subtotal)}</span>
                   </div>
+                  {history.isPending && (
+                    <div className="flex justify-between text-muted-foreground">
+                      <span>First-booking offer</span>
+                      <span>Checking…</span>
+                    </div>
+                  )}
+                  {pricing.discountAmount > 0 && (
+                    <div className="flex justify-between font-semibold text-success">
+                      <span>First-booking offer ({pricing.discountPercent}%)</span>
+                      <span>−{formatINR(pricing.discountAmount)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between border-t border-dashed border-border pt-2 font-display text-lg font-bold">
-                    <span>Total</span>
-                    <span>{formatINR(total)}</span>
+                    <span>Total payable</span>
+                    <span>{formatINR(pricing.total)}</span>
                   </div>
                 </div>
                 <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -231,13 +263,13 @@ export function BookDialog({
                 {!check.ok && <p className="mt-3 text-sm text-destructive">{check.reason}</p>}
                 <Button
                   className="mt-5 h-12 w-full rounded-full bg-stage text-base font-semibold text-primary-foreground shadow-glow"
-                  disabled={!check.ok || book.isPending}
+                  disabled={!check.ok || book.isPending || history.isPending}
                   onClick={() => book.mutate()}
                 >
                   <Ticket className="size-4" />{" "}
                   {book.isPending
                     ? "Booking…"
-                    : `Confirm ${tickets} ticket${tickets > 1 ? "s" : ""} · ${formatINR(total)}`}
+                    : `Confirm ${tickets} ticket${tickets > 1 ? "s" : ""} · ${formatINR(pricing.total)}`}
                 </Button>
               </>
             )}

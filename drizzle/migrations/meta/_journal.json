@@ -22,6 +22,13 @@
       "when": 1797009889577,
       "tag": "0002_profiles_and_refunds",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797068560808,
+      "tag": "0003_first_booking_discount",
+      "breakpoints": true
     }
   ]
 }

@@ -262,6 +262,11 @@ function BookingsPage() {
                       <p className="font-display text-2xl font-bold">
                         {formatINR(Number(b.total_price))}
                       </p>
+                      {Number(b.discount_amount) > 0 && (
+                        <p className="mt-1 text-xs font-semibold text-success">
+                          Saved {formatINR(Number(b.discount_amount))} · first-booking offer
+                        </p>
+                      )}
                     </div>
                     <div className="flex flex-wrap gap-2 sm:justify-end">
                       {!cancelled && (

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bookingPricing,
   canBook,
   canCancel,
   totalPrice,
@@ -27,6 +28,35 @@ describe("validateTickets", () => {
 
 describe("totalPrice", () => {
   it("multiplies price by tickets", () => expect(totalPrice(499.5, 3)).toBe(1498.5));
+});
+
+describe("first-booking pricing", () => {
+  it("takes exactly 10% off the first successful booking", () => {
+    expect(bookingPricing(1000, 2, 0)).toEqual({
+      subtotal: 2000,
+      discountPercent: 10,
+      discountAmount: 200,
+      total: 1800,
+    });
+  });
+
+  it("does not discount a later booking, including after a cancelled first booking", () => {
+    expect(bookingPricing(1000, 2, 1)).toEqual({
+      subtotal: 2000,
+      discountPercent: 0,
+      discountAmount: 0,
+      total: 2000,
+    });
+  });
+
+  it("rounds the discount to paise", () => {
+    expect(bookingPricing(499, 3, 0)).toEqual({
+      subtotal: 1497,
+      discountPercent: 10,
+      discountAmount: 149.7,
+      total: 1347.3,
+    });
+  });
 });
 
 describe("canCancel", () => {

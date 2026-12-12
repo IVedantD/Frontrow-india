@@ -18,6 +18,8 @@ export type Database = {
         Row: {
           booked_at: string
           cancelled_at: string | null
+          discount_amount: number
+          discount_percent: number
           event_id: string
           id: string
           refund_amount: number | null
@@ -32,6 +34,8 @@ export type Database = {
         Insert: {
           booked_at?: string
           cancelled_at?: string | null
+          discount_amount?: number
+          discount_percent?: number
           event_id: string
           id?: string
           refund_amount?: number | null
@@ -45,6 +49,8 @@ export type Database = {
         Update: {
           booked_at?: string
           cancelled_at?: string | null
+          discount_amount?: number
+          discount_percent?: number
           event_id?: string
           id?: string
           refund_amount?: number | null
@@ -220,6 +226,8 @@ export type Database = {
         Returns: {
           booked_at: string
           cancelled_at: string | null
+          discount_amount: number
+          discount_percent: number
           event_id: string
           id: string
           refund_amount: number | null
@@ -242,6 +250,8 @@ export type Database = {
         Returns: {
           booked_at: string
           cancelled_at: string | null
+          discount_amount: number
+          discount_percent: number
           event_id: string
           id: string
           refund_amount: number | null

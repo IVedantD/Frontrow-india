@@ -44,6 +44,21 @@ export function totalPrice(ticketPrice: number, tickets: number): number {
   return Math.round(ticketPrice * tickets * 100) / 100;
 }
 
+export const FIRST_BOOKING_DISCOUNT_PERCENT = 10;
+
+/** The first successful booking gets 10% off; later bookings pay the full subtotal. */
+export function bookingPricing(ticketPrice: number, tickets: number, previousBookingCount: number) {
+  const subtotal = totalPrice(ticketPrice, tickets);
+  const discountPercent = previousBookingCount === 0 ? FIRST_BOOKING_DISCOUNT_PERCENT : 0;
+  const discountAmount = Math.round(subtotal * discountPercent) / 100;
+  return {
+    subtotal,
+    discountPercent,
+    discountAmount,
+    total: Math.round((subtotal - discountAmount) * 100) / 100,
+  };
+}
+
 export function canCancel(
   booking: BookingLike,
   event: Pick<EventLike, "starts_at">,
