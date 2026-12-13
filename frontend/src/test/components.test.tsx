@@ -6,6 +6,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { BookDialog } from "@/components/encore/BookDialog";
 import { TicketPass } from "@/components/encore/TicketPass";
 import { AuthPage } from "@/pages/AuthPage";
+import { ProfilePage } from "@/pages/ProfilePage";
 import { isOnlineEvent } from "@/lib/events";
 import type { EventRow } from "@/api/types";
 
@@ -91,6 +92,19 @@ describe("Live stream / online events", () => {
     fireEvent.click(screen.getByRole("button", { name: /Pass/i }));
     expect(screen.getByText("Scan this QR to join live stream")).toBeInTheDocument();
     expect(await screen.findByAltText(/QR code for booking BK-12345/i)).toBeInTheDocument();
+  });
+});
+
+describe("ProfilePage component", () => {
+  it("renders personal details, change password fields, and My Bookings summary", () => {
+    wrap(<ProfilePage />);
+    expect(screen.getByLabelText(/Email ID/i)).toBeDisabled();
+    expect(screen.getByLabelText(/Full name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Mobile number/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Current password/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("New password")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Retype new password/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "My Bookings" })).toBeInTheDocument();
   });
 });
 

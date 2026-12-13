@@ -83,6 +83,40 @@ describe("FrontRow Event Ticket Booking API (TDD)", () => {
       });
       expect(bad.status).toBe(401);
     });
+
+    it("lets a logged-in user update profile and change password", async () => {
+      const prof = await request(app)
+        .put("/api/auth/profile")
+        .set("Authorization", `Bearer ${otherUserToken}`)
+        .send({ name: "Updated Fan", phone: "+91 9876543210" });
+      expect(prof.status).toBe(200);
+      expect(prof.body.user.name).toBe("Updated Fan");
+      expect(prof.body.user.phone).toBe("+91 9876543210");
+
+      const wrongPass = await request(app)
+        .post("/api/auth/change-password")
+        .set("Authorization", `Bearer ${otherUserToken}`)
+        .send({ currentPassword: "wrong", newPassword: "newpassword123" });
+      expect(wrongPass.status).toBe(400);
+
+      const okPass = await request(app)
+        .post("/api/auth/change-password")
+        .set("Authorization", `Bearer ${otherUserToken}`)
+        .send({ currentPassword: "password123", newPassword: "newpassword123" });
+      expect(okPass.status).toBe(200);
+
+      const oldLogin = await request(app).post("/api/auth/login").send({
+        email: "other@frontrow.test",
+        password: "password123",
+      });
+      expect(oldLogin.status).toBe(401);
+
+      const newLogin = await request(app).post("/api/auth/login").send({
+        email: "other@frontrow.test",
+        password: "newpassword123",
+      });
+      expect(newLogin.status).toBe(200);
+    });
   });
 
   describe("Events (/api/events)", () => {

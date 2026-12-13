@@ -24,7 +24,7 @@ export class AuthService {
     })) as UserDoc;
 
     const id = doc._id.toString();
-    const user = { id, name: doc.name, email: doc.email, role };
+    const user = { id, name: doc.name, email: doc.email, phone: doc.phone ?? "", role };
     const token = signToken({ sub: id, email: doc.email, name: doc.name, role });
     return { token, user };
   }
@@ -38,8 +38,51 @@ export class AuthService {
     }
 
     const id = row._id.toString();
-    const user = { id, name: row.name, email: row.email, role: row.role };
+    const user = { id, name: row.name, email: row.email, phone: row.phone ?? "", role: row.role };
     const token = signToken({ sub: id, email: row.email, name: row.name, role: row.role });
     return { token, user };
+  }
+
+  async getProfile(userId: string) {
+    const row = (await UserModel.findById(userId).lean()) as UserDoc | null;
+    if (!row) throw new AppError("User not found", 404);
+    return {
+      id: row._id.toString(),
+      name: row.name,
+      email: row.email,
+      phone: row.phone ?? "",
+      role: row.role,
+    };
+  }
+
+  async updateProfile(userId: string, name: string, phone: string) {
+    const updated = (await UserModel.findByIdAndUpdate(
+      userId,
+      { $set: { name: name.trim(), phone: phone.trim() } },
+      { returnDocument: "after" },
+    ).lean()) as UserDoc | null;
+    if (!updated) throw new AppError("User not found", 404);
+
+    const id = updated._id.toString();
+    const user = {
+      id,
+      name: updated.name,
+      email: updated.email,
+      phone: updated.phone ?? "",
+      role: updated.role,
+    };
+    const token = signToken({ sub: id, email: updated.email, name: updated.name, role: updated.role });
+    return { token, user };
+  }
+
+  async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    const row = (await UserModel.findById(userId).lean()) as UserDoc | null;
+    if (!row) throw new AppError("User not found", 404);
+    if (!bcrypt.compareSync(currentPassword, row.password_hash)) {
+      throw new AppError("Current password is incorrect", 400);
+    }
+    const passwordHash = bcrypt.hashSync(newPassword, 10);
+    await UserModel.findByIdAndUpdate(userId, { $set: { password_hash: passwordHash } });
+    return { ok: true };
   }
 }

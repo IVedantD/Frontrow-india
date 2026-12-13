@@ -10,6 +10,7 @@ import { EventDetailPage } from "@/pages/EventDetailPage";
 import { AuthPage } from "@/pages/AuthPage";
 import { BookingsPage } from "@/pages/BookingsPage";
 import { AdminPage } from "@/pages/AdminPage";
+import { ProfilePage } from "@/pages/ProfilePage";
 import { AboutPage } from "@/pages/AboutPage";
 import { ContactPage } from "@/pages/ContactPage";
 import { PastEventsPage } from "@/pages/PastEventsPage";
@@ -68,6 +69,14 @@ export function App() {
                   element={
                     <RequireAuth>
                       <BookingsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/profile"
+                  element={
+                    <RequireAuth>
+                      <ProfilePage />
                     </RequireAuth>
                   }
                 />

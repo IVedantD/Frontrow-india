@@ -8,6 +8,8 @@ interface AuthContextValue {
   ready: boolean;
   login: (email: string, password: string) => Promise<AuthUser>;
   register: (name: string, email: string, password: string) => Promise<AuthUser>;
+  updateProfile: (name: string, phone: string) => Promise<AuthUser>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -48,6 +50,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.user;
   }
 
+  async function updateProfile(name: string, phone: string): Promise<AuthUser> {
+    const res = await apiRequest<AuthResponse>("/api/auth/profile", {
+      method: "PUT",
+      body: JSON.stringify({ name, phone }),
+    });
+    setStoredSession(res.token, JSON.stringify(res.user));
+    setUser(res.user);
+    return res.user;
+  }
+
+  async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await apiRequest<{ ok: boolean }>("/api/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+  }
+
   function logout() {
     clearStoredSession();
     setUser(null);
@@ -60,6 +79,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ready: true,
       login,
       register,
+      updateProfile,
+      changePassword,
       logout,
     }),
     [user],

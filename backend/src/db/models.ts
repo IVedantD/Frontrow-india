@@ -4,6 +4,7 @@ const userSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    phone: { type: String, default: "", trim: true },
     password_hash: { type: String, required: true },
     role: { type: String, enum: ["user", "admin"], default: "user", required: true },
     created_at: { type: String, default: () => new Date().toISOString() },

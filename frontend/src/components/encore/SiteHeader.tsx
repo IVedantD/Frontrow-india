@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { CalendarDays, History, Ticket, LogOut, ShieldCheck } from "lucide-react";
+import { CalendarDays, History, Ticket, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { CityPicker } from "./CityPicker";
@@ -64,9 +64,19 @@ export function SiteHeader() {
             <span className="hidden md:inline">Past Events</span>
             <span className="sr-only md:hidden">Past Events</span>
           </NavLink>
-          {user && (
+          {user && !isAdmin && (
             <NavLink to="/bookings" className={linkClass}>
               My Bookings
+            </NavLink>
+          )}
+          {user && !isAdmin && (
+            <NavLink
+              to="/profile"
+              className={(s) => `${linkClass(s)} inline-flex items-center gap-1`}
+              aria-label="Profile"
+            >
+              <UserRound className="size-3.5" />
+              <span className="hidden sm:inline">Profile</span>
             </NavLink>
           )}
           {isAdmin && (
