@@ -1,6 +1,6 @@
 /**
- * Pure booking business rules, shared by the UI.
- * The database functions (book_event, cancel_booking, add_seats) enforce the same rules server-side.
+ * Pure booking business rules shared by the UI and verified by unit tests.
+ * The backend Express API enforces the same rules server-side.
  */
 export type RuleResult = { ok: true } | { ok: false; reason: string };
 
