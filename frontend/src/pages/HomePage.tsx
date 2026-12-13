@@ -135,19 +135,19 @@ export function HomePage() {
           </div>
           <form
             onSubmit={onSubmit}
-            className="flex w-full max-w-2xl items-center gap-2 rounded-lg border border-border bg-background p-1.5"
+            className="flex w-full max-w-2xl items-center gap-1.5 rounded-lg border border-border bg-background p-1.5 sm:gap-2"
           >
-            <Search className="ml-2 size-5 shrink-0 text-muted-foreground" />
+            <Search className="ml-2 size-4 shrink-0 text-muted-foreground sm:size-5" />
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search events, venues or codes…"
+              placeholder="Search events, cities or codes…"
               aria-label="Search events"
-              className="h-10 min-w-0 border-0 bg-transparent shadow-none focus-visible:ring-0"
+              className="h-10 min-w-0 border-0 bg-transparent text-sm shadow-none focus-visible:ring-0"
             />
             <Button
               type="submit"
-              className="h-10 shrink-0 bg-stage px-4 font-semibold text-primary-foreground"
+              className="h-10 shrink-0 bg-stage px-3 text-sm font-semibold text-primary-foreground sm:px-4"
             >
               Search
             </Button>

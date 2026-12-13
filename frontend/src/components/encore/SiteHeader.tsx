@@ -33,14 +33,14 @@ export function SiteHeader() {
           <span className="grid size-8 place-items-center rounded-lg bg-stage shadow-glow">
             <Ticket className="size-4 text-primary-foreground" />
           </span>
-          <span className="hidden font-display text-lg font-bold tracking-tight min-[420px]:inline">
+          <span className="hidden font-display text-base font-bold tracking-tight min-[380px]:inline sm:text-lg">
             frontrow<span className="text-primary">.</span>
           </span>
         </Link>
         <div className="mr-auto min-w-0">
           <CityPicker />
         </div>
-        <nav className="flex min-w-0 items-center gap-1">
+        <nav className="flex min-w-0 items-center gap-0.5 sm:gap-1">
           <Link
             to="/"
             className={`${baseLink} hidden sm:inline-flex ${isHome && !isCalendar ? "bg-secondary text-foreground" : ""}`}
@@ -65,8 +65,14 @@ export function SiteHeader() {
             <span className="sr-only md:hidden">Past Events</span>
           </NavLink>
           {user && !isAdmin && (
-            <NavLink to="/bookings" className={linkClass}>
-              My Bookings
+            <NavLink
+              to="/bookings"
+              className={(s) => `${linkClass(s)} inline-flex items-center gap-1.5`}
+              aria-label="My Bookings"
+            >
+              <Ticket className="size-4 md:hidden" />
+              <span className="hidden md:inline">My Bookings</span>
+              <span className="sr-only md:hidden">My Bookings</span>
             </NavLink>
           )}
           {user && !isAdmin && (
@@ -75,7 +81,7 @@ export function SiteHeader() {
               className={(s) => `${linkClass(s)} inline-flex items-center gap-1`}
               aria-label="Profile"
             >
-              <UserRound className="size-3.5" />
+              <UserRound className="size-4 sm:size-3.5" />
               <span className="hidden sm:inline">Profile</span>
             </NavLink>
           )}
@@ -83,8 +89,10 @@ export function SiteHeader() {
             <NavLink
               to="/admin"
               className={(s) => `${linkClass(s)} inline-flex items-center gap-1`}
+              aria-label="Admin"
             >
-              <ShieldCheck className="size-3.5" /> Admin
+              <ShieldCheck className="size-4 sm:size-3.5" />
+              <span className="hidden min-[400px]:inline">Admin</span>
             </NavLink>
           )}
           {user ? (
