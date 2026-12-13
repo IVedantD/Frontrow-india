@@ -20,6 +20,7 @@ const SAMPLE_EVENTS: CreateEventInput[] = [
     ticket_price: 2499,
     seats_available: 18,
     image_url: "/images/concert.jpg",
+    is_featured: true,
     description: "An open-air orchestral evening featuring timeless Bollywood & indie classics.",
   },
   {
@@ -44,6 +45,7 @@ const SAMPLE_EVENTS: CreateEventInput[] = [
     ticket_price: 1500,
     seats_available: 42,
     image_url: "/images/sports.jpg",
+    is_featured: true,
     description: "Floodlights, electric crowd, and high-voltage T20 cricket action.",
   },
   {
@@ -68,6 +70,7 @@ const SAMPLE_EVENTS: CreateEventInput[] = [
     ticket_price: 999,
     seats_available: 9,
     image_url: "/images/comedy.jpg",
+    is_featured: true,
     description: "Brand-new storytelling hour packed with nostalgia, wit, and heart.",
   },
   {
@@ -92,6 +95,7 @@ const SAMPLE_EVENTS: CreateEventInput[] = [
     ticket_price: 450,
     seats_available: 120,
     image_url: "/images/theatre.jpg",
+    is_featured: true,
     description: "A bold contemporary Indian staging of Shakespeare's darkest tragedy.",
   },
   {
@@ -164,6 +168,7 @@ const SAMPLE_EVENTS: CreateEventInput[] = [
     ticket_price: 3200,
     seats_available: 85,
     image_url: "/images/festival.jpg",
+    is_featured: true,
     description: "Three stages of live electronica, indie bands, and coastal sunset vibes.",
   },
   {

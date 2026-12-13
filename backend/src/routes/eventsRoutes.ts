@@ -18,6 +18,7 @@ const createEventSchema = z.object({
   seats_available: z.coerce.number().int("Seats must be a whole number").min(0),
   description: z.string().trim().max(1000).optional().default(""),
   image_url: z.string().trim().url("Image must be a URL").nullable().optional().or(z.literal("")),
+  is_featured: z.boolean().optional().default(false),
 });
 
 const updateEventSchema = createEventSchema.partial();

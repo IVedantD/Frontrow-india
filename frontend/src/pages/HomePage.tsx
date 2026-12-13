@@ -113,9 +113,12 @@ export function HomePage() {
     sort
   );
 
+  const featured = all.filter((e) => e.is_featured);
+  const spotlight = featured.length > 0 ? featured : all.slice(0, 5);
+
   return (
     <main>
-      <FeaturedEvents events={all.slice(0, 5)} />
+      <FeaturedEvents events={spotlight} />
       {all.length === 0 && !isLoading && (
         <section className="mx-auto max-w-7xl px-5 py-12 sm:px-10">
           <p className="text-xs font-semibold uppercase tracking-widest text-primary">encore.</p>

@@ -23,6 +23,7 @@ export const eventSchema = z.object({
   seats_available: z.coerce.number().int("Seats must be a whole number").min(0),
   description: z.string().trim().max(1000),
   image_url: z.string().trim().url("Image must be a URL").or(z.literal("")),
+  is_featured: z.boolean().optional(),
 });
 export type EventInput = z.infer<typeof eventSchema>;
 
@@ -40,7 +41,10 @@ export function EventForm({
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const raw = Object.fromEntries(new FormData(e.currentTarget));
-    const parsed = eventSchema.safeParse(raw);
+    const parsed = eventSchema.safeParse({
+      ...raw,
+      is_featured: raw.is_featured === "on",
+    });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Invalid input");
       return;
@@ -106,6 +110,15 @@ export function EventForm({
           rows={3}
         />
       </div>
+      <label className="flex cursor-pointer items-center gap-2.5 text-sm sm:col-span-2">
+        <input
+          type="checkbox"
+          name="is_featured"
+          defaultChecked={Boolean(initial?.is_featured)}
+          className="size-4 accent-primary"
+        />
+        <span>Show in Hero Spotlight carousel</span>
+      </label>
       {error && <p className="text-sm text-destructive sm:col-span-2">{error}</p>}
       <Button
         type="submit"

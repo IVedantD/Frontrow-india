@@ -32,6 +32,7 @@ export interface EventRow {
   seats_available: number;
   description: string | null;
   image_url: string | null;
+  is_featured?: boolean;
   created_at?: string;
   updated_at?: string;
 }

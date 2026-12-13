@@ -22,6 +22,7 @@ export interface EventRecord {
   seats_available: number;
   description: string;
   image_url: string | null;
+  is_featured: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -37,6 +38,7 @@ export interface CreateEventInput {
   seats_available: number;
   description?: string;
   image_url?: string | null;
+  is_featured?: boolean;
 }
 
 export interface SearchEventsFilters {
@@ -62,6 +64,7 @@ export function serializeEvent(doc: EventDoc): EventRecord {
     seats_available: Number(doc.seats_available),
     description: doc.description ?? "",
     image_url: doc.image_url ?? null,
+    is_featured: Boolean(doc.is_featured),
     created_at: doc.created_at,
     updated_at: doc.updated_at,
   };
@@ -153,6 +156,7 @@ export class EventsService {
       seats_available: input.seats_available,
       description: (input.description ?? "").trim(),
       image_url: input.image_url ?? null,
+      is_featured: Boolean(input.is_featured),
       created_at: now,
       updated_at: now,
     })) as EventDoc;
@@ -186,6 +190,7 @@ export class EventsService {
     if (patch.seats_available !== undefined) update.seats_available = patch.seats_available;
     if (patch.description !== undefined) update.description = patch.description.trim();
     if (patch.image_url !== undefined) update.image_url = patch.image_url;
+    if (patch.is_featured !== undefined) update.is_featured = Boolean(patch.is_featured);
 
     const updated = (await EventModel.findByIdAndUpdate(
       id,

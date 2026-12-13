@@ -3,7 +3,20 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { Armchair, Download, Pencil, Plus, Search, ShieldAlert, Trash2, Users } from "lucide-react";
+import {
+  Armchair,
+  CalendarDays,
+  Download,
+  List,
+  Pencil,
+  Plus,
+  Search,
+  ShieldAlert,
+  Star,
+  Trash2,
+  Users,
+  X,
+} from "lucide-react";
 import { apiRequest } from "@/api/client";
 import type { EventAttendeeBooking } from "@/api/types";
 import { useAuth } from "@/hooks/use-auth";
@@ -17,6 +30,7 @@ import {
   type EventRow,
 } from "@/lib/events";
 import { AdminAnalytics } from "@/components/encore/AdminAnalytics";
+import { CalendarView } from "@/components/encore/CalendarView";
 import { EventForm, type EventInput } from "@/components/encore/EventForm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +54,9 @@ export function AdminPage() {
   const [editing, setEditing] = useState<EventRow | "new" | null>(null);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [view, setView] = useState<"list" | "calendar">("list");
   const refresh = () => qc.invalidateQueries({ queryKey: ["events"] });
 
   const save = useMutation({
@@ -74,6 +91,19 @@ export function AdminPage() {
     onError: (e) => toast.error(friendlyError(e)),
   });
 
+  const toggleFeatured = useMutation({
+    mutationFn: (ev: EventRow) =>
+      apiRequest<EventRow>(`/api/events/${encodeURIComponent(ev.id)}`, {
+        method: "PUT",
+        body: JSON.stringify({ is_featured: !ev.is_featured }),
+      }),
+    onSuccess: (ev) => {
+      toast.success(ev.is_featured ? "Pinned to Hero Spotlight" : "Removed from Hero Spotlight");
+      refresh();
+    },
+    onError: (e) => toast.error(friendlyError(e)),
+  });
+
   if (ready && !isAdmin) {
     return (
       <main className="mx-auto max-w-md py-24 text-center">
@@ -89,12 +119,15 @@ export function AdminPage() {
   const totalSeats = events.reduce((s, e) => s + e.seats_available, 0);
   const upcoming = events.filter((e) => !hasStarted(e)).length;
   const term = q.trim().toLowerCase();
-  const list = events.filter(
-    (e) =>
-      (!cat || e.category === cat) &&
-      (!term ||
-        [e.name, e.venue, e.city, e.event_code].some((v) => v.toLowerCase().includes(term))),
-  );
+  const list = events.filter((e) => {
+    if (cat && e.category !== cat) return false;
+    if (fromDate && new Date(e.starts_at) < new Date(fromDate)) return false;
+    if (toDate && new Date(e.starts_at) > new Date(`${toDate}T23:59:59.999`)) return false;
+    if (term && ![e.name, e.venue, e.city, e.event_code].some((v) => v.toLowerCase().includes(term))) {
+      return false;
+    }
+    return true;
+  });
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
@@ -120,7 +153,7 @@ export function AdminPage() {
 
       <AdminAnalytics events={events} />
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-8 flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -131,96 +164,168 @@ export function AdminPage() {
             className="rounded-full pl-9"
           />
         </label>
-        <select
-          value={cat}
-          onChange={(e) => setCat(e.target.value)}
-          aria-label="Filter by category"
-          className="h-9 rounded-full border border-border bg-card px-4 text-sm capitalize outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          <option value="" className="bg-card">
-            All categories
-          </option>
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c} className="bg-card">
-              {c}
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={cat}
+            onChange={(e) => setCat(e.target.value)}
+            aria-label="Filter by category"
+            className="h-9 rounded-full border border-border bg-card px-4 text-sm capitalize outline-hidden focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            <option value="" className="bg-card">
+              All categories
             </option>
-          ))}
-        </select>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c} className="bg-card">
+                {c}
+              </option>
+            ))}
+          </select>
+          <Input
+            type="date"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+            aria-label="From date"
+            title="From date"
+            className="h-9 w-auto rounded-full text-sm"
+          />
+          <Input
+            type="date"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+            aria-label="To date"
+            title="To date"
+            className="h-9 w-auto rounded-full text-sm"
+          />
+          {(q || cat || fromDate || toDate) && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="rounded-full"
+              onClick={() => {
+                setQ("");
+                setCat("");
+                setFromDate("");
+                setToDate("");
+              }}
+            >
+              <X className="size-4" /> Clear
+            </Button>
+          )}
+          <div className="flex rounded-full border border-border bg-card p-1" role="group" aria-label="Admin view mode">
+            <button
+              type="button"
+              aria-pressed={view === "list"}
+              onClick={() => setView("list")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${view === "list" ? "bg-secondary text-foreground" : "text-muted-foreground"}`}
+            >
+              <List className="size-3.5" /> List
+            </button>
+            <button
+              type="button"
+              aria-pressed={view === "calendar"}
+              onClick={() => setView("calendar")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${view === "calendar" ? "bg-secondary text-foreground" : "text-muted-foreground"}`}
+            >
+              <CalendarDays className="size-3.5" /> Calendar
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-3xl border border-border bg-card">
-        <ul className="divide-y divide-border">
-          {list.length === 0 ? (
-            <li className="p-8 text-center text-sm text-muted-foreground">
-              No events match that filter.
-            </li>
-          ) : (
-            list.map((ev) => (
-              <li
-                key={ev.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-4 sm:grid-cols-[64px_minmax(0,1fr)_120px_100px_auto]"
-              >
-                <img
-                  src={eventImage(ev)}
-                  alt=""
-                  loading="lazy"
-                  className="hidden size-16 rounded-xl object-cover sm:block"
-                />
-                <div className="min-w-0">
-                  <p className="truncate font-semibold">{ev.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">
-                    <span className="font-mono text-accent">{ev.event_code}</span> · {ev.venue} ·{" "}
-                    {format(new Date(ev.starts_at), "d MMM yyyy, h:mm a")}
-                    {hasStarted(ev) && <span className="ml-1 text-destructive">· past</span>}
-                  </p>
-                </div>
-                <p className="hidden text-sm sm:block">{formatINR(Number(ev.ticket_price))}</p>
-                <p
-                  className={`hidden text-sm sm:block ${ev.seats_available === 0 ? "text-destructive" : ""}`}
-                >
-                  {ev.seats_available} seats
-                </p>
-                <div className="flex shrink-0 gap-1">
-                  <EventAttendees event={ev} />
-                  <AddSeats event={ev} onDone={refresh} />
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Edit ${ev.name}`}
-                    onClick={() => setEditing(ev)}
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="ghost" size="icon" aria-label={`Delete ${ev.name}`}>
-                        <Trash2 className="size-4 text-destructive" />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Delete {ev.name}?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          This removes the event and all of its bookings.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Keep</AlertDialogCancel>
-                        <AlertDialogAction
-                          className="bg-destructive text-destructive-foreground"
-                          onClick={() => del.mutate(ev.id)}
-                        >
-                          Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </div>
+      {view === "calendar" ? (
+        <CalendarView events={list} />
+      ) : (
+        <div className="mt-4 overflow-hidden rounded-3xl border border-border bg-card">
+          <ul className="divide-y divide-border">
+            {list.length === 0 ? (
+              <li className="p-8 text-center text-sm text-muted-foreground">
+                No events match that filter.
               </li>
-            ))
-          )}
-        </ul>
-      </div>
+            ) : (
+              list.map((ev) => (
+                <li
+                  key={ev.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-4 sm:grid-cols-[64px_minmax(0,1fr)_120px_100px_auto]"
+                >
+                  <img
+                    src={eventImage(ev)}
+                    alt=""
+                    loading="lazy"
+                    className="hidden size-16 rounded-xl object-cover sm:block"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">
+                      {ev.name}
+                      {ev.is_featured && (
+                        <span className="ml-2 rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">
+                          Spotlight
+                        </span>
+                      )}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      <span className="font-mono text-accent">{ev.event_code}</span> · {ev.venue} ·{" "}
+                      {format(new Date(ev.starts_at), "d MMM yyyy, h:mm a")}
+                      {hasStarted(ev) && <span className="ml-1 text-destructive">· past</span>}
+                    </p>
+                  </div>
+                  <p className="hidden text-sm sm:block">{formatINR(Number(ev.ticket_price))}</p>
+                  <p
+                    className={`hidden text-sm sm:block ${ev.seats_available === 0 ? "text-destructive" : ""}`}
+                  >
+                    {ev.seats_available} seats
+                  </p>
+                  <div className="flex shrink-0 gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={ev.is_featured ? `Remove ${ev.name} from Spotlight` : `Feature ${ev.name} in Spotlight`}
+                      title={ev.is_featured ? "Remove from Hero Spotlight" : "Show in Hero Spotlight"}
+                      disabled={toggleFeatured.isPending}
+                      onClick={() => toggleFeatured.mutate(ev)}
+                    >
+                      <Star className={`size-4 ${ev.is_featured ? "fill-accent text-accent" : "text-muted-foreground"}`} />
+                    </Button>
+                    <EventAttendees event={ev} />
+                    <AddSeats event={ev} onDone={refresh} />
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Edit ${ev.name}`}
+                      onClick={() => setEditing(ev)}
+                    >
+                      <Pencil className="size-4" />
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" aria-label={`Delete ${ev.name}`}>
+                          <Trash2 className="size-4 text-destructive" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete {ev.name}?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This removes the event and all of its bookings.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Keep</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground"
+                            onClick={() => del.mutate(ev.id)}
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </li>
+              ))
+            )}
+          </ul>
+        </div>
+      )}
 
       <Dialog open={editing !== null} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">

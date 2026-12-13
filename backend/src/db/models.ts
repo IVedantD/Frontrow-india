@@ -27,6 +27,7 @@ const eventSchema = new Schema(
     seats_available: { type: Number, required: true, min: 0 },
     description: { type: String, default: "" },
     image_url: { type: String, default: null },
+    is_featured: { type: Boolean, default: false },
     created_at: { type: String, default: () => new Date().toISOString() },
     updated_at: { type: String, default: () => new Date().toISOString() },
   },

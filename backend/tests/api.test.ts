@@ -190,9 +190,10 @@ describe("Encore Event Ticket Booking API (TDD)", () => {
       const res = await request(app)
         .put(`/api/events/${futureEventId}`)
         .set("Authorization", `Bearer ${adminToken}`)
-        .send({ ticket_price: 1000 });
+        .send({ ticket_price: 1000, is_featured: true });
       expect(res.status).toBe(200);
       expect(res.body.ticket_price).toBe(1000);
+      expect(res.body.is_featured).toBe(true);
     });
   });
 

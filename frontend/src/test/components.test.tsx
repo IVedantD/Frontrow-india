@@ -56,6 +56,8 @@ describe("AuthPage component", () => {
   it("switches between Sign in and Register tabs", () => {
     wrap(<AuthPage />);
     expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Demo Admin/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Test User/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: "Register" }));
     expect(screen.getByLabelText("Name")).toBeInTheDocument();

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { z } from "zod";
+import { ShieldCheck, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { friendlyError } from "@/lib/events";
 import { LiveStage } from "@/components/encore/LiveStage";
@@ -50,6 +51,19 @@ export function AuthPage() {
         await register((parsed.data as z.infer<typeof registerSchema>).name, parsed.data.email, parsed.data.password);
         toast.success("Account created — let's find a show.");
       }
+      navigate("/");
+    } catch (err) {
+      toast.error(friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function quickLogin(email: string, password: string, label: string) {
+    setBusy(true);
+    try {
+      await login(email, password);
+      toast.success(`Signed in as ${label}`);
       navigate("/");
     } catch (err) {
       toast.error(friendlyError(err));
@@ -112,6 +126,33 @@ export function AuthPage() {
             {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
           </Button>
         </form>
+        {mode === "login" && (
+          <div className="mt-6 border-t border-dashed border-border pt-5">
+            <p className="text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Quick demo login
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => quickLogin("admin@encore.events", "Admin@123", "Demo Admin")}
+                className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-background/70 px-3 py-2.5 text-xs font-semibold transition-colors hover:border-primary/60 hover:bg-secondary disabled:opacity-50"
+              >
+                <ShieldCheck className="size-4 text-primary" />
+                Demo Admin
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => quickLogin("user@encore.events", "User@123", "Test User")}
+                className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-background/70 px-3 py-2.5 text-xs font-semibold transition-colors hover:border-accent/60 hover:bg-secondary disabled:opacity-50"
+              >
+                <UserRound className="size-4 text-accent" />
+                Test User
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );
