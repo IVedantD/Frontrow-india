@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { formatDistanceToNowStrict } from "date-fns";
 import {
@@ -12,13 +12,23 @@ import {
   Hash,
   MapPin,
   MapPinned,
+  RefreshCw,
   Share2,
   ShieldCheck,
   Ticket,
   Users,
 } from "lucide-react";
+import { ApiError } from "@/api/client";
 import { canBook } from "@/lib/booking-rules";
-import { eventImage, eventQuery, eventsQuery, formatEventDate, formatINR, isOnlineEvent } from "@/lib/events";
+import {
+  eventImage,
+  eventQuery,
+  eventsQuery,
+  formatEventDate,
+  formatINR,
+  isOnlineEvent,
+  type EventRow,
+} from "@/lib/events";
 import { buildIcs, relatedEvents } from "@/lib/discovery";
 import { Button } from "@/components/ui/button";
 import { EventCard } from "@/components/encore/EventCard";
@@ -29,9 +39,26 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function EventDetailPage() {
   const { eventId = "" } = useParams();
-  const { data: ev, isLoading, isError } = useQuery({
+  const qc = useQueryClient();
+  const {
+    data: ev,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
     ...eventQuery(eventId),
     refetchInterval: 15_000,
+    placeholderData: () => {
+      const cached = qc.getQueriesData<EventRow[]>({ queryKey: ["events"] });
+      for (const [, list] of cached) {
+        if (Array.isArray(list)) {
+          const hit = list.find((item) => item.id === eventId);
+          if (hit) return hit;
+        }
+      }
+      return undefined;
+    },
   });
   const { data: upcoming = [] } = useQuery(eventsQuery({}));
 
@@ -45,10 +72,29 @@ export function EventDetailPage() {
     );
   }
 
-  if (isError || !ev) {
+  if (isError && !(error instanceof ApiError && error.status === 404)) {
     return (
       <main className="mx-auto max-w-md py-24 text-center">
-        <p className="font-display text-2xl">This show doesn't exist.</p>
+        <p className="font-display text-2xl">Couldn&apos;t load this event.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {error instanceof Error ? error.message : "Please check your connection and try again."}
+        </p>
+        <div className="mt-6 flex justify-center gap-3">
+          <Button onClick={() => refetch()} className="rounded-full bg-stage text-primary-foreground">
+            <RefreshCw className="size-4" /> Try again
+          </Button>
+          <Button asChild variant="outline" className="rounded-full">
+            <Link to="/">Back to events</Link>
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  if (!ev) {
+    return (
+      <main className="mx-auto max-w-md py-24 text-center">
+        <p className="font-display text-2xl">This show doesn&apos;t exist.</p>
         <Link to="/" className="mt-4 inline-block text-primary">
           Back to events
         </Link>
