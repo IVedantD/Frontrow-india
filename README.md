@@ -145,6 +145,7 @@ Latest verified test run:
 - **Event Detail & Booking Modal:** `docs/screenshots/booking.png`
 - **My Bookings & QR Pass:** `docs/screenshots/bookings.png`
 - **Admin Dashboard & Analytics:** `docs/screenshots/admin.png`
+-`docs/screenshots/admins.png`
 
 ---
 
