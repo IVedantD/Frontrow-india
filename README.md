@@ -140,12 +140,11 @@ Latest verified test run:
 
 ## Screenshots
 
-> Add your final application screenshots in `docs/screenshots/` and update the links below before submitting:
 - **Home & Spotlight Carousel:** `docs/screenshots/home.png`
-- **Event Detail & Booking Modal:** `docs/screenshots/booking.png`
-- **My Bookings & QR Pass:** `docs/screenshots/bookings.png`
-- **Admin Dashboard & Analytics:** `docs/screenshots/admin.png`
--`docs/screenshots/admins.png`
+- **Event Detail & Booking Modal:** `docs\screenshots\booking.png`
+- **My Bookings & QR Pass:** `docs\screenshots\bookings.png`
+- **Admin Dashboard & Analytics:** `docs\screenshots\admin.png`
+-`docs\screenshots\admins.png`
 
 ---
 
