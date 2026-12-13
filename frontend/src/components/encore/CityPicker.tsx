@@ -67,11 +67,11 @@ export function CityPicker() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium transition-colors hover:border-primary/50"
+        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-medium transition-colors hover:border-primary/50 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-sm"
         aria-label={`Choose city, currently ${current ?? "all cities"}`}
       >
         <MapPin className="size-3.5 shrink-0 text-primary" />
-        <span className="max-w-24 truncate">{current ?? "All Cities"}</span>
+        <span className="max-w-20 truncate sm:max-w-28">{current ?? "All Cities"}</span>
         <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" />
       </button>
       <Dialog open={open} onOpenChange={setOpen}>

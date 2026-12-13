@@ -33,14 +33,14 @@ export function SiteHeader() {
           <span className="grid size-8 place-items-center rounded-lg bg-stage shadow-glow">
             <Ticket className="size-4 text-primary-foreground" />
           </span>
-          <span className="hidden font-display text-base font-bold tracking-tight min-[380px]:inline sm:text-lg">
+          <span className="hidden font-display text-base font-bold tracking-tight min-[440px]:inline sm:text-lg">
             frontrow<span className="text-primary">.</span>
           </span>
         </Link>
-        <div className="mr-auto min-w-0">
+        <div className="mr-auto shrink-0">
           <CityPicker />
         </div>
-        <nav className="flex min-w-0 items-center gap-0.5 sm:gap-1">
+        <nav className="flex shrink-0 items-center gap-0.5 sm:gap-1">
           <Link
             to="/"
             className={`${baseLink} hidden sm:inline-flex ${isHome && !isCalendar ? "bg-secondary text-foreground" : ""}`}
@@ -101,7 +101,7 @@ export function SiteHeader() {
               size="sm"
               onClick={signOut}
               aria-label="Sign out"
-              className="rounded-full"
+              className={`rounded-full ${isAdmin ? "inline-flex" : "hidden sm:inline-flex"}`}
             >
               <LogOut className="size-4" />
             </Button>

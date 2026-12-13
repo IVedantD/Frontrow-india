@@ -1,9 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "react-router-dom";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import { ArrowRight, KeyRound, Mail, Phone, ShieldCheck, Ticket, UserRound } from "lucide-react";
+import { ArrowRight, KeyRound, LogOut, Mail, Phone, ShieldCheck, Ticket, UserRound } from "lucide-react";
 import { apiRequest } from "@/api/client";
 import type { AuthUser } from "@/api/types";
 import { useAuth } from "@/hooks/use-auth";
@@ -13,8 +13,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export function ProfilePage() {
-  const { user, updateProfile, changePassword } = useAuth();
+  const { user, updateProfile, changePassword, logout } = useAuth();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
   const { data: bookings = [] } = useQuery(myBookingsQuery());
+
+  async function signOut() {
+    await qc.cancelQueries();
+    qc.clear();
+    logout();
+    navigate("/auth", { replace: true });
+  }
 
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
@@ -95,17 +104,28 @@ export function ProfilePage() {
           </p>
           <h1 className="mt-2 font-display text-4xl font-bold">My Profile</h1>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider">
-          {user?.role === "admin" ? (
-            <>
-              <ShieldCheck className="size-3.5 text-primary" /> Admin
-            </>
-          ) : (
-            <>
-              <UserRound className="size-3.5 text-accent" /> Member
-            </>
-          )}
-        </span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider">
+            {user?.role === "admin" ? (
+              <>
+                <ShieldCheck className="size-3.5 text-primary" /> Admin
+              </>
+            ) : (
+              <>
+                <UserRound className="size-3.5 text-accent" /> Member
+              </>
+            )}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={signOut}
+            className="rounded-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          >
+            <LogOut className="size-3.5" /> Sign out
+          </Button>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
