@@ -16,7 +16,7 @@ const inr = (n: number) => "Rs. " + n.toLocaleString("en-IN", { maximumFractionD
 export async function downloadTicket(t: TicketInput) {
   const [{ jsPDF }, QR] = await Promise.all([import("jspdf"), import("qrcode")]);
   const ref = t.bookingId.slice(0, 8).toUpperCase();
-  const qr = await QR.toDataURL(`ENCORE|${t.bookingId}|${t.event.event_code}|${t.tickets}`, {
+  const qr = await QR.toDataURL(`FRONTROW|${t.bookingId}|${t.event.event_code}|${t.tickets}`, {
     margin: 1,
     width: 300,
   });
@@ -32,7 +32,7 @@ export async function downloadTicket(t: TicketInput) {
   doc.setTextColor(236, 72, 153);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.text("ENCORE  ·  E-TICKET", 12, 15);
+  doc.text("FRONTROW  ·  E-TICKET", 12, 15);
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(18);
   doc.text(doc.splitTextToSize(t.event.name, 130), 12, 26);
@@ -79,5 +79,5 @@ export async function downloadTicket(t: TicketInput) {
     { align: "center" },
   );
   doc.text(`#${ref}`, 180, 80, { align: "center" });
-  doc.save(`encore-ticket-${ref}.pdf`);
+  doc.save(`frontrow-ticket-${ref}.pdf`);
 }

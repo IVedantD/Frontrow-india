@@ -135,7 +135,7 @@ export function AuthPage() {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => quickLogin("admin@encore.events", "Admin@123", "Demo Admin")}
+                onClick={() => quickLogin("admin@frontrow.events", "Admin@123", "Demo Admin")}
                 className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-background/70 px-3 py-2.5 text-xs font-semibold transition-colors hover:border-primary/60 hover:bg-secondary disabled:opacity-50"
               >
                 <ShieldCheck className="size-4 text-primary" />
@@ -144,7 +144,7 @@ export function AuthPage() {
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => quickLogin("user@encore.events", "User@123", "Test User")}
+                onClick={() => quickLogin("user@frontrow.events", "User@123", "Test User")}
                 className="flex items-center justify-center gap-2 rounded-2xl border border-border bg-background/70 px-3 py-2.5 text-xs font-semibold transition-colors hover:border-accent/60 hover:bg-secondary disabled:opacity-50"
               >
                 <UserRound className="size-4 text-accent" />

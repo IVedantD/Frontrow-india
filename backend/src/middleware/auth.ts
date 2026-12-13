@@ -17,7 +17,7 @@ declare global {
   }
 }
 
-const getJwtSecret = () => process.env.JWT_SECRET || "encore-dev-jwt-secret-change-me";
+const getJwtSecret = () => process.env.JWT_SECRET || "frontrow-dev-jwt-secret-change-me";
 
 export function signToken(payload: JwtPayload): string {
   return jwt.sign(payload, getJwtSecret(), { expiresIn: "7d" });

@@ -121,7 +121,7 @@ export function HomePage() {
       <FeaturedEvents events={spotlight} />
       {all.length === 0 && !isLoading && (
         <section className="mx-auto max-w-7xl px-5 py-12 sm:px-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">encore.</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">frontrow.</p>
           <h1 className="mt-3 font-display text-3xl font-bold">Feel it live. Book it now.</h1>
         </section>
       )}
@@ -418,7 +418,7 @@ export function HomePage() {
             Where India comes <span className="text-stage">alive</span> through events.
           </h2>
           <p className="mt-4 max-w-xl text-muted-foreground">
-            From a packed stadium roar to a quiet jazz room, Encore gets you in the door — fast,
+            From a packed stadium roar to a quiet jazz room, FrontRow gets you in the door — fast,
             fair and with no seat ever sold twice.
           </p>
           <Button asChild variant="outline" className="mt-8 rounded-full">

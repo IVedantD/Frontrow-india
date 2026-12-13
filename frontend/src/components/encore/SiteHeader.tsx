@@ -34,7 +34,7 @@ export function SiteHeader() {
             <Ticket className="size-4 text-primary-foreground" />
           </span>
           <span className="hidden font-display text-lg font-bold tracking-tight min-[420px]:inline">
-            encore<span className="text-primary">.</span>
+            frontrow<span className="text-primary">.</span>
           </span>
         </Link>
         <div className="mr-auto min-w-0">

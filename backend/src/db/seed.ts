@@ -186,7 +186,7 @@ const SAMPLE_EVENTS: CreateEventInput[] = [
   {
     event_code: "ONL-COM-15",
     name: "Late Night Crowdwork Special",
-    venue: "Encore Live Room",
+    venue: "FrontRow Live Room",
     city: "Online",
     category: "comedy",
     starts_at: daysFromNow(9, 21),
@@ -199,8 +199,8 @@ const SAMPLE_EVENTS: CreateEventInput[] = [
 
 export async function seedDatabase(): Promise<void> {
   const demoUsers = [
-    { name: "Encore Admin", email: "admin@encore.events", pass: "Admin@123", role: "admin" },
-    { name: "Demo Fan", email: "user@encore.events", pass: "User@123", role: "user" },
+    { name: "FrontRow Admin", email: "admin@frontrow.events", pass: "Admin@123", role: "admin" },
+    { name: "Demo Fan", email: "user@frontrow.events", pass: "User@123", role: "user" },
   ] as const;
 
   for (const u of demoUsers) {

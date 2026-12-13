@@ -213,7 +213,7 @@ export function EventDetailPage() {
 
               <section className="mt-10 border-t border-border pt-10">
                 <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
-                  The Encore experience
+                  The FrontRow experience
                 </p>
                 <h2 className="mt-2 font-display text-3xl font-bold">Book with confidence</h2>
                 <div className="mt-6 grid gap-4 sm:grid-cols-3">

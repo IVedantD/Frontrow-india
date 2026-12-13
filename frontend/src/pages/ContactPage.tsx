@@ -19,7 +19,7 @@ export function ContactPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">Get in touch</p>
-      <h1 className="mt-3 font-display text-4xl font-extrabold">Contact Encore</h1>
+      <h1 className="mt-3 font-display text-4xl font-extrabold">Contact FrontRow</h1>
       <p className="mt-3 text-muted-foreground">
         Questions about group bookings, venue partnerships, or your tickets? Drop us a note.
       </p>
@@ -30,7 +30,7 @@ export function ContactPage() {
             <Mail className="mt-0.5 size-5 text-primary" />
             <div>
               <p className="font-semibold">Support</p>
-              <p className="text-sm text-muted-foreground">support@encore.events</p>
+              <p className="text-sm text-muted-foreground">support@frontrow.events</p>
             </div>
           </div>
           <div className="flex items-start gap-3">

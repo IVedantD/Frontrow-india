@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import { connectDatabase, disconnectDatabase } from "../src/db/database.js";
 
-describe("Encore Event Ticket Booking API (TDD)", () => {
+describe("FrontRow Event Ticket Booking API (TDD)", () => {
   let mongod: MongoMemoryServer;
   const app = createApp();
 
@@ -32,7 +32,7 @@ describe("Encore Event Ticket Booking API (TDD)", () => {
     it("registers the first user as admin and returns JWT", async () => {
       const res = await request(app).post("/api/auth/register").send({
         name: "Admin User",
-        email: "admin@encore.test",
+        email: "admin@frontrow.test",
         password: "password123",
       });
       expect(res.status).toBe(201);
@@ -44,7 +44,7 @@ describe("Encore Event Ticket Booking API (TDD)", () => {
     it("registers subsequent users with standard user role", async () => {
       const res1 = await request(app).post("/api/auth/register").send({
         name: "Regular Fan",
-        email: "fan@encore.test",
+        email: "fan@frontrow.test",
         password: "password123",
       });
       expect(res1.status).toBe(201);
@@ -53,7 +53,7 @@ describe("Encore Event Ticket Booking API (TDD)", () => {
 
       const res2 = await request(app).post("/api/auth/register").send({
         name: "Other Fan",
-        email: "other@encore.test",
+        email: "other@frontrow.test",
         password: "password123",
       });
       expect(res2.status).toBe(201);
@@ -63,7 +63,7 @@ describe("Encore Event Ticket Booking API (TDD)", () => {
     it("rejects duplicate email registration", async () => {
       const res = await request(app).post("/api/auth/register").send({
         name: "Duplicate",
-        email: "fan@encore.test",
+        email: "fan@frontrow.test",
         password: "password123",
       });
       expect(res.status).toBe(409);
@@ -71,14 +71,14 @@ describe("Encore Event Ticket Booking API (TDD)", () => {
 
     it("logs in with valid credentials and rejects wrong password", async () => {
       const ok = await request(app).post("/api/auth/login").send({
-        email: "fan@encore.test",
+        email: "fan@frontrow.test",
         password: "password123",
       });
       expect(ok.status).toBe(200);
       expect(ok.body.token).toBeTypeOf("string");
 
       const bad = await request(app).post("/api/auth/login").send({
-        email: "fan@encore.test",
+        email: "fan@frontrow.test",
         password: "wrongpassword",
       });
       expect(bad.status).toBe(401);
@@ -338,7 +338,7 @@ describe("Encore Event Ticket Booking API (TDD)", () => {
         .set("Authorization", `Bearer ${adminToken}`);
       expect(ok.status).toBe(200);
       expect(ok.body.length).toBeGreaterThanOrEqual(1);
-      expect(ok.body[0].user_email).toBe("fan@encore.test");
+      expect(ok.body[0].user_email).toBe("fan@frontrow.test");
     });
 
     it("exposes OpenAPI spec at /api/docs.json", async () => {

@@ -23,12 +23,12 @@ export function AboutPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">About Encore</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">About FrontRow</p>
       <h1 className="mt-3 font-display text-4xl font-extrabold sm:text-6xl">
         Where India comes <span className="text-stage">alive</span> through events.
       </h1>
       <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-        Encore is a full-stack Event Ticket Booking System built for the Incubyte TDD Kata — designed
+        FrontRow is a full-stack Event Ticket Booking System built for the Incubyte TDD Kata — designed
         for concerts, cricket, theatre, comedy, conferences, and festivals across India.
       </p>
       <div className="mt-12 grid gap-6 sm:grid-cols-3">

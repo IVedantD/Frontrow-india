@@ -68,7 +68,7 @@ export function createApp() {
   const bookingsService = new BookingsService();
 
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true, service: "encore-backend", db: "mongodb" });
+    res.json({ ok: true, service: "frontrow-backend", db: "mongodb" });
   });
 
   app.get("/api/docs.json", (_req, res) => {

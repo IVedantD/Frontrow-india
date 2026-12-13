@@ -1,10 +1,10 @@
 export const openApiSpec = {
   openapi: "3.0.3",
   info: {
-    title: "Encore Event Ticket Booking API",
+    title: "FrontRow Event Ticket Booking API",
     version: "1.0.0",
     description:
-      "RESTful API for the Encore Event Ticket Booking System (TDD Kata). Supports JWT authentication, event discovery/search, admin CRUD, atomic ticket booking, 10% first-booking discount, and cancellations.",
+      "RESTful API for the FrontRow Event Ticket Booking System (TDD Kata). Supports JWT authentication, event discovery/search, admin CRUD, atomic ticket booking, 10% first-booking discount, and cancellations.",
   },
   servers: [{ url: "http://localhost:4000", description: "Local development server" }],
   components: {

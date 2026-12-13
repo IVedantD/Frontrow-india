@@ -25,7 +25,7 @@ Inside `frontend/src/api/`, build a clean fetch wrapper that attaches `Authoriza
 
 ---
 
-Move our Encore UI components (`EventCard`, `BookDialog`, `CalendarView`, `CityStrip`, `EventForm`, `SiteHeader`, `SiteFooter`, `AdminAnalytics`, `TicketPass`, `SeatMeter`) into `frontend/src/components/encore/`. Update all navigation links to `react-router-dom` and wire `BookDialog` to `POST /api/events/:id/book`. Keep the UI styling identical and make sure `npm run build` passes.
+Move our FrontRow UI components (`EventCard`, `BookDialog`, `CalendarView`, `CityStrip`, `EventForm`, `SiteHeader`, `SiteFooter`, `AdminAnalytics`, `TicketPass`, `SeatMeter`) into `frontend/src/components/encore/`. Update all navigation links to `react-router-dom` and wire `BookDialog` to `POST /api/events/:id/book`. Keep the UI styling identical and make sure `npm run build` passes.
 
 ---
 
@@ -60,7 +60,7 @@ When I click a city like Kolkata or Hyderabad in "Find your city", it only scrol
 Look closely at what's still happening on `http://localhost:5173`:
 1. Clicking any filter chip (`Conference`, `Today`, `Tomorrow`, `Soonest first`) still snaps the page back up to the hero! Check `ScrollManager` in `App.tsx` - it's probably running on `search` param changes when it should only run on `pathname` changes.
 2. The 5 Spotlight banners aren't auto-scrolling - check if hover/reduced-motion listeners are blocking autoplay.
-3. Replace the text `"IG / YT / X / FB"` in the footer with real SVG logos, and remove the old Lovable heart favicon from `index.html` / `public/` and replace it with an Encore ticket SVG icon.
+3. Replace the text `"IG / YT / X / FB"` in the footer with real SVG logos, and remove the old Lovable heart favicon from `index.html` / `public/` and replace it with an FrontRow ticket SVG icon.
 
 ---
 
@@ -111,7 +111,7 @@ Update the backend to match the frontend features:
 
 Update `backend/src/db/seed.ts` so on startup it safely seeds:
 - 15 realistic upcoming events across all 8 cities (`Mumbai`, `Bengaluru`, `New Delhi`, `Hyderabad`, `Pune`, `Kolkata`, `Goa`, `Online`) and all 6 categories.
-- Two demo accounts so recruiters can test both roles immediately: `admin@encore.events` (`Admin@123`) and `user@encore.events` (`User@123`).
+- Two demo accounts so recruiters can test both roles immediately: `admin@frontrow.events` (`Admin@123`) and `user@frontrow.events` (`User@123`).
 Make sure seeding is idempotent and doesn't overwrite existing user bookings.
 
 ---

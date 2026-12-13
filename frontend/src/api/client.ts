@@ -1,6 +1,6 @@
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
-const TOKEN_KEY = "encore_jwt_token";
-const USER_KEY = "encore_auth_user";
+const TOKEN_KEY = "frontrow_jwt_token";
+const USER_KEY = "frontrow_auth_user";
 
 export class ApiError extends Error {
   status: number;

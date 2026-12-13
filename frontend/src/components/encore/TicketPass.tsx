@@ -26,7 +26,7 @@ export function TicketPass({ booking }: { booking: Pass }) {
     if (!open || qr) return;
     let cancelled = false;
     import("qrcode").then((QR) =>
-      QR.toDataURL(`ENCORE|${booking.id}|${booking.event.event_code}|${booking.tickets}`, {
+      QR.toDataURL(`FRONTROW|${booking.id}|${booking.event.event_code}|${booking.tickets}`, {
         margin: 1,
         width: 360,
       }).then((url) => {

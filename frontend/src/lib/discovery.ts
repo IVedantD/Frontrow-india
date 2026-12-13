@@ -142,10 +142,10 @@ export function buildIcs(
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Encore//Events//EN",
+    "PRODID:-//FrontRow//Events//EN",
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
-    `UID:${e.id}@encore`,
+    `UID:${e.id}@frontrow`,
     `DTSTAMP:${icsDate(stamp)}`,
     `DTSTART:${icsDate(start)}`,
     `DTEND:${icsDate(end)}`,

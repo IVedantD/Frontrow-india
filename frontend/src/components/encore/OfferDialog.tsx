@@ -25,7 +25,7 @@ export function OfferDialog({
   const { user } = useAuth();
   const { data: bookings } = useQuery({ ...myBookingsQuery(), enabled: !!user });
   const eligible = available && (!user || bookings?.length === 0);
-  const storageKey = `encore-offer-${eventId}`;
+  const storageKey = `frontrow-offer-${eventId}`;
 
   useEffect(() => {
     setOpen(false);

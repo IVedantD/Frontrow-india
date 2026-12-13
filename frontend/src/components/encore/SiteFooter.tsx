@@ -35,7 +35,7 @@ export function SiteFooter() {
                 <Ticket className="size-4 text-primary-foreground" />
               </span>
               <span className="font-display text-xl font-bold">
-                encore<span className="text-primary">.</span>
+                frontrow<span className="text-primary">.</span>
               </span>
             </Link>
             <p className="mt-2 text-sm text-muted-foreground">
@@ -95,13 +95,13 @@ export function SiteFooter() {
         {/* Contact info + Newsletter subscribe */}
         <div className="mt-8 grid gap-6 border-y border-border py-8 lg:grid-cols-[1fr_1.4fr] lg:items-center">
           <div className="flex flex-wrap gap-8">
-            <a href="mailto:hello@encore.events" className="flex items-center gap-3 group">
+            <a href="mailto:hello@frontrow.events" className="flex items-center gap-3 group">
               <span className="grid size-11 place-items-center rounded-2xl border border-border bg-background text-primary group-hover:border-primary/60">
                 <Mail className="size-5" />
               </span>
               <div>
                 <p className="text-xs text-muted-foreground">Email</p>
-                <p className="text-sm font-semibold">hello@encore.events</p>
+                <p className="text-sm font-semibold">hello@frontrow.events</p>
               </div>
             </a>
             <a href="tel:+919876543210" className="flex items-center gap-3 group">
@@ -210,7 +210,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} encore. All Rights Reserved. · Built for the Incubyte TDD Kata
+        © {new Date().getFullYear()} frontrow. All Rights Reserved. · Built for the Incubyte TDD Kata
       </div>
     </footer>
   );

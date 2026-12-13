@@ -1,6 +1,6 @@
-# Encore — Event Ticket Booking System
+# FrontRow — Event Ticket Booking System
 
-Encore is a full-stack Event Ticket Booking System built for the **Incubyte TDD Kata**. Users can discover upcoming concerts, sports, theatre, comedy, conferences, and festivals across Indian cities, search and filter events, book tickets with atomic seat locking, download QR-coded PDF e-tickets, and cancel eligible bookings. Admins can create, edit, and delete events, add seats, inspect analytics, and export attendee lists as CSV.
+FrontRow is a full-stack Event Ticket Booking System built for the **Incubyte TDD Kata**. Users can discover upcoming concerts, sports, theatre, comedy, conferences, and festivals across Indian cities, search and filter events, book tickets with atomic seat locking, download QR-coded PDF e-tickets, and cancel eligible bookings. Admins can create, edit, and delete events, add seats, inspect analytics, and export attendee lists as CSV.
 
 ---
 
@@ -31,7 +31,7 @@ Encore is a full-stack Event Ticket Booking System built for the **Incubyte TDD 
 ├── frontend/                 # React 19 + Tailwind v4 SPA
 │   └── src/
 │       ├── api/              # Typed REST client with JWT Bearer header
-│       ├── components/       # UI primitives & Encore components
+│       ├── components/       # UI primitives & FrontRow components
 │       ├── hooks/            # Auth context & state
 │       ├── lib/              # Pure booking rules, discovery helpers, PDF generator
 │       ├── pages/            # Home, City, Event Detail, Auth, My Bookings, Admin, Past Events
@@ -94,7 +94,7 @@ Create `backend/.env` from `backend/.env.example`:
 ```env
 PORT=4000
 JWT_SECRET=change-me-to-a-strong-secret
-MONGODB_URI=mongodb://127.0.0.1:27017/encore
+MONGODB_URI=mongodb://127.0.0.1:27017/frontrow
 CORS_ORIGIN=http://localhost:5173
 ```
 
@@ -107,8 +107,8 @@ npm run dev
 - **Swagger UI:** `http://localhost:4000/api/docs`
 
 On startup, the backend automatically seeds **15 upcoming events** across Indian cities and two demo accounts:
-- **Admin:** `admin@encore.events` / `Admin@123`
-- **User:** `user@encore.events` / `User@123`
+- **Admin:** `admin@frontrow.events` / `Admin@123`
+- **User:** `user@frontrow.events` / `User@123`
 
 ---
 

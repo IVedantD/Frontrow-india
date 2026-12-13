@@ -75,7 +75,7 @@ export function FeaturedEvents({ events }: { events: EventRow[] }) {
               <div className="relative mx-auto flex min-h-[470px] max-w-7xl flex-col justify-end px-5 pb-24 pt-10 sm:min-h-[390px] sm:px-10 sm:pb-20 lg:px-12">
                 <div className="mb-auto flex flex-wrap items-center gap-3">
                   <span className="font-display text-base font-bold">
-                    encore<span className="text-primary">.</span> in the spotlight
+                    frontrow<span className="text-primary">.</span> in the spotlight
                   </span>
                   <span className="h-4 w-px bg-foreground/30" aria-hidden />
                   <span className="text-xs text-foreground/80">Feel it live. Book it now.</span>

@@ -22,7 +22,7 @@ export function PastEventsPage() {
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.25em] text-primary">
-            <History className="size-4" /> The Encore archive
+            <History className="size-4" /> The FrontRow archive
           </p>
           <h1 className="mt-3 font-display text-4xl font-bold sm:text-5xl">Past events</h1>
           <p className="mt-3 max-w-xl text-muted-foreground">
