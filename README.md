@@ -140,11 +140,19 @@ Latest verified test run:
 
 ## Screenshots
 
-- **Home & Spotlight Carousel:** `docs/screenshots/home.png`
-- **Event Detail & Booking Modal:** `docs\screenshots\booking.png`
-- **My Bookings & QR Pass:** `docs\screenshots\bookings.png`
-- **Admin Dashboard & Analytics:** `docs\screenshots\admin.png`
--`docs\screenshots\admins.png`
+### Home & Spotlight Carousel
+![Home & Spotlight Carousel](docs/screenshots/home.png)
+
+### Event Detail & Booking Modal
+![Event Detail & Booking Modal](docs/screenshots/booking.png)
+
+### My Bookings & QR Pass
+![My Bookings & QR Pass](docs/screenshots/bookings.png)
+
+### Admin Dashboard & Analytics
+![Admin Dashboard & Analytics](docs/screenshots/admin.png)
+
+![Admin Event Management](docs/screenshots/admins.png)
 
 ---
 
